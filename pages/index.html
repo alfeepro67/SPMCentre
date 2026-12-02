@@ -1,4 +1,217 @@
-/* will be used for landing page */
-// ui/ux engineer (shamir/alfee)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | SPMCentre</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
 
-<link rel="stylesheet" href="layout1.css">
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">SPMCentre</a>
+      <nav class="main-nav">
+        <a href="spm-timetable.html">SPM Timetable</a>
+        <a href="about.html">About Us</a>
+        <a href="login.html">Log In</a>
+        <a class="btn btn-primary" href="signup.html">Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Hero + search -->
+    <section class="hero">
+      <span class="badge">VERIFIED SPM PAST YEAR &amp; TRIAL ARCHIVE 2021–2025</span>
+      <h1>The Centralised Hub for Malaysian SPM Revision</h1>
+      <p>Access high-definition trial questions, exact marking schemes, and SPM state papers curated systematically for national exam candidates.</p>
+      <form class="search-bar" action="#" method="get">
+        <input type="search" name="q" placeholder="SBP Physics 2025" aria-label="Search papers">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+    </section>
+
+    <!-- Filters -->
+    <section class="card filters" aria-label="Filters">
+      <div class="filter-row">
+        <strong>SUBJECT</strong>
+        <button class="chip active" type="button">Physics</button>
+          <button class="chip" type="button">Biology</button>
+          <button class="chip" type="button">Chemistry</button>
+          <button class="chip" type="button">English</button>
+          <button class="chip" type="button">Mathematics</button>
+          <button class="chip" type="button">Sejarah</button>
+          <button class="chip" type="button">Pendidikan Islam</button>
+          <button class="chip" type="button">Add Maths</button>
+      </div>
+      <div class="filter-row">
+        <strong>STATE / TYPE</strong>
+        <button class="chip" type="button">Johor</button>
+          <button class="chip" type="button">Selangor</button>
+          <button class="chip" type="button">MRSM</button>
+          <button class="chip active" type="button">SBP</button>
+          <button class="chip" type="button">SPM Sebenar</button>
+          <button class="chip" type="button">Kelantan</button>
+          <button class="chip" type="button">Perak</button>
+      </div>
+      <div class="filter-row">
+        <strong>SPM YEAR</strong>
+        <button class="chip active" type="button">2025</button>
+          <button class="chip" type="button">2024</button>
+          <button class="chip" type="button">2023</button>
+          <button class="chip" type="button">2022</button>
+          <button class="chip" type="button">2021</button>
+      </div>
+      <div class="applied">
+        <span class="muted">Applied criteria:</span>
+        <span class="badge">SBP Physics (2025) &times;</span>
+        <span class="badge">With Skema Jawapan &times;</span>
+        <button class="btn btn-primary" type="button">Clear Filter &times;</button>
+      </div>
+    </section>
+
+    <!-- Paper list -->
+    <section>
+      <div class="list-head">
+        <h2>Exam Papers <small class="muted">(165 results)</small></h2>
+        <label class="muted" style="margin:0">Sort by:
+          <select style="width:auto">
+            <option>Popular</option>
+            <option>Newest</option>
+            <option>Year</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="paper-grid">
+        <article class="card paper-card">
+          <div class="meta"><span class="source">SEKOLAH BERASRAMA PENUH</span><span>4.2 MB &middot; PDF</span></div>
+          <h3>2025 SBP Physics — Kertas 1</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+        <article class="card paper-card">
+          <div class="meta"><span class="source">JABATAN PENDIDIKAN JOHOR</span><span>5.1 MB &middot; PDF</span></div>
+          <h3>2024 Johor Mathematics — Kertas 2</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+        <article class="card paper-card">
+          <div class="meta"><span class="source">JABATAN PENDIDIKAN SELANGOR</span><span>3.8 MB &middot; PDF</span></div>
+          <h3>2025 Selangor Chemistry — Kertas 1</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+        <article class="card paper-card">
+          <div class="meta"><span class="source">MAJLIS AMANAH RAKYAT</span><span>6.4 MB &middot; PDF</span></div>
+          <h3>2024 MRSM Biology — Kertas 2</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+        <article class="card paper-card">
+          <div class="meta"><span class="source">SEKOLAH BERASRAMA PENUH</span><span>4.7 MB &middot; PDF</span></div>
+          <h3>2025 SBP Chemistry — Kertas 2</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+        <article class="card paper-card">
+          <div class="meta"><span class="source">JABATAN PENDIDIKAN SELANGOR</span><span>3.2 MB &middot; PDF</span></div>
+          <h3>2024 Selangor Mathematics — Kertas 1</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+        <article class="card paper-card">
+          <div class="meta"><span class="source">SEKOLAH BERASRAMA PENUH</span><span>5.0 MB &middot; PDF</span></div>
+          <h3>2025 SBP Physics — Kertas 2</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+        <article class="card paper-card">
+          <div class="meta"><span class="source">JABATAN PENDIDIKAN JOHOR</span><span>4.5 MB &middot; PDF</span></div>
+          <h3>2024 Johor Sejarah — Kertas 1</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+        <article class="card paper-card">
+          <div class="meta"><span class="source">LEMBAGA PEPERIKSAAN MALAYSIA</span><span>2.9 MB &middot; PDF</span></div>
+          <h3>2025 SPM Sebenar English — Kertas 1</h3>
+          <span class="badge">Skema Jawapan</span>
+          <div class="actions">
+            <a class="btn" href="preview-paper.html">Preview</a>
+            <a class="btn btn-primary" href="#" download>Download</a>
+          </div>
+        </article>
+      </div>
+
+      <nav class="pagination" aria-label="Pagination">
+        <a href="#">&lsaquo; Previous</a>
+        <a class="active" href="#">1</a>
+        <a href="#">2</a>
+        <a href="#">3</a>
+        <span>…</span>
+        <a href="#">19</a>
+        <a href="#">Next &rsaquo;</a>
+      </nav>
+    </section>
+
+    <!-- Trust strip -->
+    <section class="features">
+      <div><h3>Ministry &amp; State Sourced</h3><p class="muted">Validated paper structures matching SPM Format Lembaga Peperiksaan.</p></div>
+      <div><h3>Daily Archive Updates</h3><p class="muted">New 2025 trial uploads processed within 24 hours of trial releases.</p></div>
+      <div><h3>Single-Click Downloads</h3><p class="muted">Clean high-compression PDF assets without watermarks or paywalls.</p></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <a class="logo" href="index.html">SPMCentre</a>
+        <p class="muted">&copy; 2026 SPMCentre. All rights reserved.<br>The authoritative academic repository for national examination revision.</p>
+      </div>
+      <div>
+        <h4>ARCHIVE STATISTICS</h4>
+        <p><strong>3,500+</strong> Exam Papers<br><strong>2,800+</strong> Marking Schemes</p>
+      </div>
+      <div>
+        <h4>PLATFORM</h4>
+        <ul>
+          <li><a href="index.html">Browse Papers</a></li>
+          <li><a href="spm-timetable.html">SPM Timetable</a></li>
+          <li><a href="about.html">About Us</a></li>
+          
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

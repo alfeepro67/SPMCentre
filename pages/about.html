@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About Us | SPMCentre</title>
+
+    <!-- CSS START -->
+    <style>
+
+        /* Apply to the whole webpage */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Body Styling */
+        body {
+            margin: 0;
+            background-color: #ffffff;
+            color: #aaf1a7;
+        }
+
+        h1 {
+            color: rgb(17, 17, 27);
+            text-align: center;
+        }
+
+        h2 {
+            color: rgb(255, 255, 255);
+            text-align: center;
+        }
+
+        p {
+            color: #0d0d0d;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        img {
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            width: 400px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Navigation bar */
+        header {
+            background-color: #1e3a5f;
+            padding: 20px;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: rgb(33, 32, 97);
+            border-radius: 10px;
+        }
+
+        nav a {
+            color: rgb(49, 161, 227);
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        nav a:hover {
+            color: #facc15;
+        }
+
+        .introduction {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .content-section {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: #d0ed8d;
+            border-radius: 10px;
+        }
+
+        /* Responsive design */
+        @media screen and (max-width: 600px) {
+
+            nav {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+                margin: 10px auto;
+                padding: 20px;
+            }
+
+            .content-section {
+                margin: 20px 15px;
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+        }
+
+    </style>
+    <!-- CSS END -->
+
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="materials.html">Materials</a>
+        <a href="contact.html">Contacts</a>
+    </nav>
+
+    <!-- Main -->
+    <main>
+
+        <!-- Introduction -->
+        <section class="introduction">
+
+            <h1>About Us</h1>
+
+            <p>
+                SPMCentre is an educational platform designed to help
+                Malaysian students prepare for their SPM examinations.
+            </p>
+
+            <img src="images/aboutus.jpg" alt="Students Studying">
+
+            <!-- JavaScript Button -->
+            <button onclick="showMessage()">
+                Welcome
+            </button>
+
+        </section>
+
+        <!-- Our Story -->
+        <section class="content-section">
+
+            <h2>Our Story</h2>
+
+            <p>
+                SPMCentre aims to bring educational resources together
+                in one organised and accessible platform.
+            </p>
+
+        </section>
+
+        <!-- Our Mission -->
+        <section class="content-section">
+
+            <h2>Our Mission</h2>
+
+            <p>
+                To provide students with easy access to organised
+                and useful SPM learning materials.
+            </p>
+
+        </section>
+
+        <!-- Our Vision -->
+        <section class="content-section">
+
+            <h2>Our Vision</h2>
+
+            <p>
+                To become a useful learning platform that supports
+                students in achieving their academic goals.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+
+        <p>Copyright 2026 SPMCentre. All rights reserved.</p>
+
+    </footer>
+
+    <!-- JavaScript START -->
+    <script>
+
+        function showMessage() {
+            alert("Welcome to our About Us website!");
+        }
+
+    </script>
+    <!-- JavaScript END -->
+
+</body>
+
+</html>

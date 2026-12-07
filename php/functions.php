@@ -1,8 +1,4 @@
 <?php
-/**
- * Shared helpers: session, auth guard, CSRF, flash messages, audit log.
- * Every page starts with:  require_once __DIR__ . '/../includes/functions.php';
- */
 
 require_once __DIR__ . '/../config/database.php';
 
@@ -107,14 +103,6 @@ function flash_render(): string
     return $html;
 }
 
-/* ---------- audit log (BR-04) ---------- */
-
-/**
- * Write one row to audit_logs.
- * $type must be one of the ENUM values in the schema:
- * Register, Login, Logout, Update Profile, Preview, Download,
- * Download Scheme, Upload, Edit, Delete.
- */
 function log_activity(string $type, ?int $paperId, string $description, ?int $userId = null): void
 {
     $stmt = db()->prepare(

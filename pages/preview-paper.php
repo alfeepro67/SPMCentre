@@ -11,12 +11,12 @@
   <!-- Header -->
   <header class="site-header">
     <div class="container">
-      <a class="logo" href="index.html">SPMCentre</a>
+      <a class="logo" href="../index.php">SPMCentre</a>
       <nav class="main-nav">
-        <a href="spm-timetable.html">SPM Timetable</a>
-        <a href="about.html">About Us</a>
-        <a href="login.html">Log In</a>
-        <a class="btn btn-primary" href="signup.html">Sign Up</a>
+        <a href="spm-timetable.php">SPM Timetable</a>
+        <a href="about.php">About Us</a>
+        <a href="login.php">Log In</a>
+        <a class="btn btn-primary" href="signup.php">Sign Up</a>
       </nav>
     </div>
   </header>
@@ -24,7 +24,7 @@
   <main class="container">
 
     <!-- Breadcrumb -->
-    <nav class="breadcrumb"><a href="index.html">Home</a> &rsaquo; <a href="index.html">Physics</a> &rsaquo; <strong>2025 SBP Physics — Kertas 1</strong></nav>
+    <nav class="breadcrumb"><a href="../index.php">Home</a> &rsaquo; <a href="../index.php">Physics</a> &rsaquo; <strong>2025 SBP Physics — Kertas 1</strong></nav>
 
     <!-- Document header -->
     <section class="card doc-header">
@@ -70,7 +70,7 @@
     <section>
       <div class="list-head">
         <div><small class="muted">CONTINUE PRACTICING</small><h2>Related Physics Examination Papers</h2></div>
-        <a href="index.html">View Archive &rarr;</a>
+        <a href="../index.php">View Archive &rarr;</a>
       </div>
       <div class="related-grid">
         <article class="card">
@@ -78,7 +78,7 @@
           <h3>2025 SBP Physics — Kertas 2 (Struktur &amp; Esei)</h3>
           <p class="muted">Skema Jawapan Included</p>
           <div class="actions" style="display:flex;gap:8px">
-            <a class="btn" style="flex:1;text-align:center" href="preview-paper.html">Preview</a>
+            <a class="btn" style="flex:1;text-align:center" href="preview-paper.php">Preview</a>
             <a class="btn btn-primary" href="#" download>&darr;</a>
           </div>
         </article>
@@ -87,7 +87,7 @@
           <h3>2024 SBP Physics — Kertas 1 (Objektif)</h3>
           <p class="muted">Skema Jawapan Included</p>
           <div class="actions" style="display:flex;gap:8px">
-            <a class="btn" style="flex:1;text-align:center" href="preview-paper.html">Preview</a>
+            <a class="btn" style="flex:1;text-align:center" href="preview-paper.php">Preview</a>
             <a class="btn btn-primary" href="#" download>&darr;</a>
           </div>
         </article>
@@ -96,7 +96,7 @@
           <h3>2025 MRSM Physics — Kertas 1 (Objektif)</h3>
           <p class="muted">Skema Jawapan Included</p>
           <div class="actions" style="display:flex;gap:8px">
-            <a class="btn" style="flex:1;text-align:center" href="preview-paper.html">Preview</a>
+            <a class="btn" style="flex:1;text-align:center" href="preview-paper.php">Preview</a>
             <a class="btn btn-primary" href="#" download>&darr;</a>
           </div>
         </article>
@@ -109,7 +109,7 @@
   <footer class="site-footer">
     <div class="container">
       <div>
-        <a class="logo" href="index.html">SPMCentre</a>
+        <a class="logo" href="../index.php">SPMCentre</a>
         <p class="muted">&copy; 2026 SPMCentre. All rights reserved.<br>The authoritative academic repository for national examination revision.</p>
       </div>
       <div>
@@ -119,9 +119,9 @@
       <div>
         <h4>PLATFORM</h4>
         <ul>
-          <li><a href="index.html">Browse Papers</a></li>
-          <li><a href="spm-timetable.html">SPM Timetable</a></li>
-          <li><a href="about.html">About Us</a></li>
+          <li><a href="../index.php">Browse Papers</a></li>
+          <li><a href="spm-timetable.php">SPM Timetable</a></li>
+          <li><a href="about.php">About Us</a></li>
           
         </ul>
       </div>

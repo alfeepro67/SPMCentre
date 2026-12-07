@@ -11,12 +11,12 @@
   <!-- Header -->
   <header class="site-header">
     <div class="container">
-      <a class="logo" href="index.html">SPMCentre</a>
+      <a class="logo" href="../index.php">SPMCentre</a>
       <nav class="main-nav">
-        <a href="spm-timetable.html">SPM Timetable</a>
-        <a href="about.html">About Us</a>
-        <a href="login.html">Log In</a>
-        <a class="btn btn-primary" href="signup.html">Sign Up</a>
+        <a href="spm-timetable.php">SPM Timetable</a>
+        <a href="about.php">About Us</a>
+        <a href="login.php">Log In</a>
+        <a class="btn btn-primary" href="signup.php">Sign Up</a>
       </nav>
     </div>
   </header>
@@ -30,9 +30,9 @@
         <label for="email">Email Address</label>
         <input type="email" id="email" name="email" placeholder="student@example.com" required>
         <p class="muted" style="font-size:13px">We will send a one-time password (OTP) to this email.</p>
-        <a class="btn btn-primary btn-block" href="request-otp.html">Send OTP</a>
+        <a class="btn btn-primary btn-block" href="request-otp.php">Send OTP</a>
       </form>
-      <p class="center muted"><a href="login.html">&lsaquo; Back to Log In</a></p>
+      <p class="center muted"><a href="login.php">&lsaquo; Back to Log In</a></p>
     </section>
   </main>
 
@@ -40,7 +40,7 @@
   <footer class="site-footer">
     <div class="container">
       <div>
-        <a class="logo" href="index.html">SPMCentre</a>
+        <a class="logo" href="../index.php">SPMCentre</a>
         <p class="muted">&copy; 2026 SPMCentre. All rights reserved.<br>The authoritative academic repository for national examination revision.</p>
       </div>
       <div>
@@ -50,9 +50,9 @@
       <div>
         <h4>PLATFORM</h4>
         <ul>
-          <li><a href="index.html">Browse Papers</a></li>
-          <li><a href="spm-timetable.html">SPM Timetable</a></li>
-          <li><a href="about.html">About Us</a></li>
+          <li><a href="../index.php">Browse Papers</a></li>
+          <li><a href="spm-timetable.php">SPM Timetable</a></li>
+          <li><a href="about.php">About Us</a></li>
           
         </ul>
       </div>

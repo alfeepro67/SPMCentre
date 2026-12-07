@@ -140,10 +140,10 @@ function buildIndexUrl(array $overrides = []): string
     <div class="container">
       <a class="logo" href="index.php">SPMCentre</a>
       <nav class="main-nav">
-        <a href="pages/spm-timetable.html">SPM Timetable</a>
-        <a href="pages/about.html">About Us</a>
-        <a href="pages/login.html">Log In</a>
-        <a class="btn btn-primary" href="pages/signup.html">Sign Up</a>
+        <a href="pages/spm-timetable.php">SPM Timetable</a>
+        <a href="pages/about.php">About Us</a>
+        <a href="pages/login.php">Log In</a>
+        <a class="btn btn-primary" href="pages/signup.php">Sign Up</a>
       </nav>
     </div>
   </header>
@@ -256,7 +256,7 @@ function buildIndexUrl(array $overrides = []): string
         <?php else: ?>
           <?php foreach ($papers as $paper): ?>
             <?php
-            $sizeMb = $paper['file_size_kb'] !== null
+            $sizeMb = isset($paper['file_size_kb'])
               ? number_format((float)$paper['file_size_kb'] / 1024, 1) . ' MB'
               : 'PDF';
             $paperUrl = htmlspecialchars($paper['file_path']);
@@ -273,7 +273,7 @@ function buildIndexUrl(array $overrides = []): string
                 <span class="muted">Paper Only</span>
               <?php endif; ?>
               <div class="actions">
-                <a class="btn" href="pages/preview-paper.html?id=<?= (int)$paper['paper_id'] ?>">Preview</a>
+                <a class="btn" href="pages/preview-paper.php?id=<?= (int)$paper['paper_id'] ?>">Preview</a>
                 <a class="btn btn-primary" href="<?= $paperUrl ?>" download>Download</a>
               </div>
             </article>
@@ -337,8 +337,8 @@ function buildIndexUrl(array $overrides = []): string
         <h4>PLATFORM</h4>
         <ul>
           <li><a href="index.php">Browse Papers</a></li>
-          <li><a href="pages/spm-timetable.html">SPM Timetable</a></li>
-          <li><a href="pages/about.html">About Us</a></li>
+          <li><a href="pages/spm-timetable.php">SPM Timetable</a></li>
+          <li><a href="pages/about.php">About Us</a></li>
         </ul>
       </div>
     </div>

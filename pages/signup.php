@@ -11,12 +11,12 @@
   <!-- Header -->
   <header class="site-header">
     <div class="container">
-      <a class="logo" href="index.html">SPMCentre</a>
+      <a class="logo" href="../index.php">SPMCentre</a>
       <nav class="main-nav">
-        <a href="spm-timetable.html">SPM Timetable</a>
-        <a href="about.html">About Us</a>
-        <a href="login.html">Log In</a>
-        <a class="btn btn-primary" href="signup.html">Sign Up</a>
+        <a href="spm-timetable.php">SPM Timetable</a>
+        <a href="about.php">About Us</a>
+        <a href="login.php">Log In</a>
+        <a class="btn btn-primary" href="signup.php">Sign Up</a>
       </nav>
     </div>
   </header>
@@ -26,8 +26,8 @@
       <div class="logo">SPMCentre</div>
       <div class="auth-note">Log in or create a free account to download exam papers and marking schemes.</div>
       <div class="tabs">
-        <a href="login.html">Log In</a>
-        <a href="signup.html" class="active">Sign Up</a>
+        <a href="login.php">Log In</a>
+        <a href="signup.php" class="active">Sign Up</a>
       </div>
       <form action="#" method="post">
         <label for="email">Email Address</label>
@@ -45,7 +45,7 @@
         </div>
         <button class="btn btn-primary btn-block" type="submit">Create Account</button>
       </form>
-      <p class="center muted">Already have an account? <a href="login.html"><strong>Log In</strong></a></p>
+      <p class="center muted">Already have an account? <a href="login.php"><strong>Log In</strong></a></p>
     </section>
   </main>
 
@@ -53,7 +53,7 @@
   <footer class="site-footer">
     <div class="container">
       <div>
-        <a class="logo" href="index.html">SPMCentre</a>
+        <a class="logo" href="../index.php">SPMCentre</a>
         <p class="muted">&copy; 2026 SPMCentre. All rights reserved.<br>The authoritative academic repository for national examination revision.</p>
       </div>
       <div>
@@ -63,9 +63,9 @@
       <div>
         <h4>PLATFORM</h4>
         <ul>
-          <li><a href="index.html">Browse Papers</a></li>
-          <li><a href="spm-timetable.html">SPM Timetable</a></li>
-          <li><a href="about.html">About Us</a></li>
+          <li><a href="../index.php">Browse Papers</a></li>
+          <li><a href="spm-timetable.php">SPM Timetable</a></li>
+          <li><a href="about.php">About Us</a></li>
           
         </ul>
       </div>

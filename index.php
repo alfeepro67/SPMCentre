@@ -1,5 +1,15 @@
 <?php
+session_start();
+
 require_once __DIR__ . '/config/db.php';
+
+// Check whether an user is logged in
+$isLoggedIn = isset($_SESSION["user_id"]);
+
+//Get the user's name
+$userName = $_SESSION["full_name"] ?? $_SESSION["username"] ?? "User";
+
+
 
 $q        = trim($_GET['q'] ?? '');
 $subject  = trim($_GET['subject'] ?? '');
@@ -12,10 +22,10 @@ $perPage  = 9;
 $offset   = ($page - 1) * $perPage;
 
 // Lookup options for filter chips
-$subjectsRes = $conn->query("SELECT subject_id, subject_name, subject_code FROM subjects ORDER BY subject_name ASC");
+$subjectsRes = $conn->query("SELECT subject_id, subject_name, subject_code FROM subject ORDER BY subject_name ASC");
 $subjectsList = $subjectsRes ? $subjectsRes->fetch_all(MYSQLI_ASSOC) : [];
 
-$statesRes = $conn->query("SELECT state_id, state_name, state_code FROM states ORDER BY state_name ASC");
+$statesRes = $conn->query("SELECT state_id, state_name, state_code FROM state ORDER BY state_name ASC");
 $statesList = $statesRes ? $statesRes->fetch_all(MYSQLI_ASSOC) : [];
 
 $yearsList = ['2025', '2024', '2023', '2022', '2021'];
@@ -26,7 +36,7 @@ $types  = '';
 $params = [];
 
 if ($q !== '') {
-  $where[]  = "(paper_title LIKE ? OR document_code LIKE ? OR subject_name LIKE ? OR state_name LIKE ?)";
+  $where[] = "(material_title LIKE ? OR subject_name LIKE ? OR state_name LIKE ? OR paper_type LIKE ?)";
   $like     = '%' . $q . '%';
   $types   .= 'ssss';
   $params[] = $like;
@@ -63,10 +73,10 @@ $whereSql = 'WHERE ' . implode(' AND ', $where);
 
 switch ($sort) {
   case 'newest':
-    $orderSql = 'ORDER BY uploaded_at DESC, paper_id DESC';
+    $orderSql = 'ORDER BY uploaded_at DESC, material_id DESC';
     break;
   case 'year':
-    $orderSql = 'ORDER BY year DESC, paper_number ASC, paper_id DESC';
+    $orderSql = 'ORDER BY year DESC, paper_number ASC, material_id DESC';
     break;
   case 'popular':
   default:
@@ -142,8 +152,25 @@ function buildIndexUrl(array $overrides = []): string
       <nav class="main-nav">
         <a href="pages/spm-timetable.php">SPM Timetable</a>
         <a href="pages/about.php">About Us</a>
-        <a href="pages/login.php">Log In</a>
-        <a class="btn btn-primary" href="pages/signup.php">Sign Up</a>
+
+        <?php if ($isLoggedIn): ?>
+
+          <span>
+            Welcome, <?= htmlspecialchars($userName) ?>
+          </span>
+
+          <a class="btn btn-primary" href="pages/logout.php">
+            Log Out
+          </a>
+
+        <?php else: ?>
+
+          <a href="pages/login.php">Log In</a>
+          <a class="btn btn-primary" href="pages/signup.php">
+            Sign Up
+          </a>
+
+        <?php endif; ?>
       </nav>
     </div>
   </header>
@@ -266,14 +293,14 @@ function buildIndexUrl(array $overrides = []): string
                 <span class="source"><?= htmlspecialchars(strtoupper($paper['state_name'])) ?></span>
                 <span><?= htmlspecialchars($sizeMb) ?> &middot; PDF</span>
               </div>
-              <h3><?= htmlspecialchars($paper['paper_title']) ?></h3>
+              <h3><?= htmlspecialchars($paper['material_title']) ?></h3>
               <?php if ((int)$paper['has_scheme'] === 1): ?>
                 <span class="badge">Skema Jawapan</span>
               <?php else: ?>
                 <span class="muted">Paper Only</span>
               <?php endif; ?>
               <div class="actions">
-                <a class="btn" href="pages/preview-paper.php?id=<?= (int)$paper['paper_id'] ?>">Preview</a>
+                <a class="btn" href="pages/preview-paper.php?id=<?= (int)$paper['material_id'] ?>">Preview</a>
                 <a class="btn btn-primary" href="<?= $paperUrl ?>" download>Download</a>
               </div>
             </article>

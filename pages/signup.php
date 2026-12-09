@@ -53,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     try {
       //9. Check duplicate username or email
       $check = $conn->prepare(
-        "SELECT user_id FROM STUDENT
+        "SELECT user_id FROM user
       WHERE username = ? OR email = ?"
       );
 
@@ -74,7 +74,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         //11. Insert user into database
 
         $stmt = $conn->prepare(
-          "INSERT INTO STUDENT
+          "INSERT INTO user
         (username, full_name, email, password, created_at)
         VALUES (?, ? , ?, ?, NOW())"
         );
@@ -95,7 +95,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       }
       $check->close();
     } catch (mysqli_sql_exception $e) {
-      $error = "Registration failed. Please try again.";
+      $error = "Registration failed." . $e->getMessage();
     }
   }
 }

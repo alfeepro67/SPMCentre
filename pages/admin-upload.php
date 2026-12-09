@@ -11,19 +11,19 @@
   <!-- Header -->
   <header class="site-header">
     <div class="container">
-      <a class="logo" href="admin-repository.html">SPMCentre <span class="badge-admin">ADMIN</span></a>
+      <a class="logo" href="admin-repository.php">SPMCentre <span class="badge-admin">ADMIN</span></a>
       <nav class="main-nav">
-        <a href="admin-repository.html">Paper Repository</a>
-        <a href="admin-upload.html" class="active">Upload Paper</a>
-        <a href="index.html">View Public Site</a>
-        <a class="btn btn-primary" href="admin-upload.html">+ Upload New Paper</a>
+        <a href="admin-repository.php">Paper Repository</a>
+        <a href="admin-upload.php" class="active">Upload Paper</a>
+        <a href="index.php">View Public Site</a>
+        <a class="btn btn-primary" href="admin-upload.php">+ Upload New Paper</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
 
-    <nav class="breadcrumb"><a href="admin-repository.html">Admin Repository</a> &rsaquo; <strong>Upload New Exam Paper</strong></nav>
+    <nav class="breadcrumb"><a href="admin-repository.php">Admin Repository</a> &rsaquo; <strong>Upload New Exam Paper</strong></nav>
     <section class="admin-title" style="padding-top:0">
       <div>
         <h1 style="font-size:36px">Upload Exam Paper &amp; Marking Scheme</h1>
@@ -32,7 +32,7 @@
       <span class="badge">READY FOR CURATION</span>
     </section>
 
-    <form class="upload-layout" action="#" method="post" enctype="multipart/form-data">
+    <form class="upload-layout" action="admin-upload.php" method="post" enctype="multipart/form-data">
 
       <div>
         <!-- Step 1 -->
@@ -130,7 +130,7 @@
   <footer class="site-footer">
     <div class="container">
       <div>
-        <a class="logo" href="index.html">SPMCentre</a>
+        <a class="logo" href="index.php">SPMCentre</a>
         <p class="muted">&copy; 2026 SPMCentre. All rights reserved.<br>The authoritative academic repository for national examination revision.</p>
       </div>
       <div>
@@ -140,10 +140,10 @@
       <div>
         <h4>PLATFORM</h4>
         <ul>
-          <li><a href="index.html">Browse Papers</a></li>
-          <li><a href="spm-timetable.html">SPM Timetable</a></li>
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="admin-repository.html">Admin Console</a></li>
+          <li><a href="index.php">Browse Papers</a></li>
+          <li><a href="spm-timetable.php">SPM Timetable</a></li>
+          <li><a href="about.php">About Us</a></li>
+          <li><a href="admin-repository.php">Admin Console</a></li>
         </ul>
       </div>
     </div>

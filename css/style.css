@@ -631,9 +631,10 @@ tr.row-missing {
 }
 
 .seg {
-  display: grid;
+  display: inline-flex;
+  width: fit-content;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  gap: 6px;
   background: var(--canvas);
   padding: 4px;
   border-radius: 8px;
@@ -641,12 +642,13 @@ tr.row-missing {
 
 .seg span {
   text-align: center;
-  padding: 8px;
+  padding: 10px 20px;
   border-radius: 6px;
   font-size: 14px;
   cursor: pointer;
   border: 1px solid transparet;
   transition: all 0.25 ease;
+  white-space: nowrap;
 }
 
 .seg span:hover{

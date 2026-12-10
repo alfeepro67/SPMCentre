@@ -1,22 +1,235 @@
+<?php
+session_start();
+
+require_once __DIR__ . '/../config/db.php';
+
+//Check whether an admin is logged in
+if (!isset($_SESSION["admin_id"])) {
+  header("Location: admin-login.php");
+  exit();
+}
+
+
+//Helper function for safe HTML output
+function e($value)
+{
+  return htmlspecialchars((string)($value ?? ""), ENT_QUOTES, "UTF-8");
+}
+
+// Search
+$search = trim($_GET["search"] ?? "");
+
+// Filters
+$subjectId = (int)($_GET["subject"] ?? 0);
+$stateId = (int)($_GET["state"] ?? 0);
+$audit = $_GET["audit"] ?? "all";
+
+// Sorting
+$sort = $_GET["sort"] ?? "recent";
+
+$orderBy = ($sort === "downloads") ? "m.download_count DESC, m.material_id DESC" : "m.uploaded_at DESC, m.material_id DESC";
+
+//Pagination
+$page = max(1, (int)($_GET["page"] ?? 1));
+
+$perPage = (int)($_GET["per_page"] ?? 10);
+
+if (!in_array($perPage, [10, 25, 50], true)) {
+  $perPage = 10;
+}
+
+$offset = ($page - 1) * $perPage;
+
+//Build filters
+$where = [];
+$params = [];
+$types = "";
+
+if ($search !== "") {
+  $where[] = "(
+  CAST(m.material_id AS CHAR) LIKE ?
+  OR m.material_title LIKE ?
+  OR s.subject_name LIKE ?
+  OR st.state_name LIKE ?
+  )";
+
+  $keyword = "%" . $search . "%";
+
+  $params[] = $keyword;
+  $params[] = $keyword;
+  $params[] = $keyword;
+  $params[] = $keyword;
+
+  $types .= "ssss";
+}
+
+if ($subjectId > 0) {
+  $where[] = "m.subject_id = ?";
+  $params[] = $subjectId;
+  $types .= "i";
+}
+
+if ($stateId > 0) {
+  $where[] = "m.state_id = ?";
+  $params[] = $stateId;
+  $types .= "i";
+}
+
+if ($audit === "complete") {
+  $where[] = "m.has_scheme = 1";
+} elseif ($audit === "missing") {
+  $where[] = "m.has_scheme = 0";
+}
+
+$whereSQL = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
+
+
+// Count filtered materials
+$countSQL = "
+SELECT COUNT(*) AS total
+FROM material m
+JOIN subject s ON m.subject_id = s.subject_id
+LEFT JOIN state st ON m.state_id = st.state_id
+$whereSQL
+";
+
+$countStmt = $conn->prepare($countSQL);
+
+if (!empty($params)) {
+  $countStmt->bind_param($types, ...$params);
+}
+
+$countStmt->execute();
+
+$totalMaterials = (int)$countStmt->get_result()->fetch_assoc()["total"];
+
+$countStmt->close();
+
+// Pagination calculations
+$totalPages = max(1, (int)ceil($totalMaterials / $perPage));
+
+if ($page > $totalPages) {
+  $page = $totalPages;
+  $offset = ($page - 1) * $perPage;
+}
+
+// Calculate displayed record range
+$startRecord = ($totalMaterials > 0) ? $offset + 1: 0;
+$endRecord = min($offset + $perPage, $totalMaterials);
+
+// Get materials
+$sql = "
+SELECT
+m.material_id,
+m.material_title,
+m.paper_type,
+m.year,
+m.download_count,
+m.has_scheme,
+m.file_path,
+m.scheme_file_path,
+s.subject_name,
+st.state_name
+FROM material m
+JOIN subject s ON m.subject_id = s.subject_id
+LEFT JOIN state st ON m.state_id = st.state_id
+$whereSQL
+ORDER BY $orderBy
+LIMIT ? OFFSET ?
+";
+
+
+$stmt = $conn->prepare($sql);
+
+$queryParams = $params;
+$queryTypes = $types . "ii";
+
+$queryParams[] = $perPage;
+$queryParams[] = $offset;
+
+$stmt->bind_param($queryTypes, ...$queryParams);
+
+$stmt->execute();
+
+$result = $stmt->get_result();
+
+// Store materials for display
+$materials = [];
+
+while ($row = $result->fetch_assoc()) {
+  $materials[] = $row;
+}
+
+$stmt->close();
+
+// Repository statistics
+$statsResult = $conn->query("
+SELECT
+COUNT(*) AS total,
+COALESCE(SUM(has_scheme = 1), 0) AS complete,
+COALESCE(SUM(has_scheme = 0), 0) AS missing
+FROM material
+");
+
+$stats = $statsResult->fetch_assoc();
+
+// Load subjects for filters
+$subjects = [];
+
+$subjectResult = $conn->query("
+SELECT subject_id, subject_name
+FROM subject
+ORDER BY subject_name ASC
+");
+
+while ($row = $subjectResult->fetch_assoc()) {
+  $subjects[] = $row;
+}
+
+// Load states for filters
+$states = [];
+
+$stateResult = $conn->query("
+SELECT state_id, state_name
+FROM state
+ORDER BY state_name ASC
+");
+
+while ($row = $stateResult->fetch_assoc()) {
+  $states[] = $row;
+}
+
+// Preserve filters in pagination links
+function pageLink($pageNumber)
+{
+  $params = $_GET;
+  $params["page"] = $pageNumber;
+
+  return "admin-repository.php?" . http_build_query($params);
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Paper Repository | SPMCentre</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
 
   <!-- Header -->
   <header class="site-header">
     <div class="container">
-      <a class="logo" href="admin-repository.html">SPMCentre <span class="badge-admin">ADMIN</span></a>
+      <a class="logo" href="admin-repository.php">SPMCentre <span class="badge-admin">ADMIN</span></a>
       <nav class="main-nav">
-        <a href="admin-repository.html" class="active">Paper Repository</a>
-        <a href="admin-upload.html">Upload Paper</a>
-        <a href="index.html">View Public Site</a>
-        <a class="btn btn-primary" href="admin-upload.html">+ Upload New Paper</a>
+        <a href="admin-repository.php" class="active">Paper Repository</a>
+        <a href="admin-upload.php">Upload Paper</a>
+        <a href="index.php">View Public Site</a>
+        <a class="btn btn-primary" href="admin-upload.php">+ Upload New Paper</a>
       </nav>
     </div>
   </header>
@@ -29,134 +242,199 @@
         <h1 style="font-size:40px">SPM Exam Paper Repository</h1>
         <p class="muted">Manage, audit, update, and verify past year and state trial papers across the national archive.</p>
       </div>
-      <a class="btn btn-primary" href="admin-upload.html">+ Upload New Paper</a>
+      <a class="btn btn-primary" href="admin-upload.php">+ Upload New Paper</a>
     </section>
 
     <!-- KPI cards -->
     <section class="kpi-grid">
-      <div class="card"><small class="muted">TOTAL ARCHIVED PAPERS</small><strong>3,542</strong><span class="badge">+12 uploaded this week</span></div>
-      <div class="card"><small class="muted">PAIRED WITH SKEMA JAWAPAN</small><strong>2,890 <small>(81.6%)</small></strong><span class="badge">Verified marking guides active</span></div>
-      <div class="card kpi-danger"><small class="muted">MISSING MARKING SCHEME</small><strong>652 <small>(18.4%)</small></strong><span class="badge badge-danger">Requires administrative audit</span></div>
+      <div class="card">
+        <small class="muted">TOTAL ARCHIVED PAPERS</small>
+        <strong><?= number_format((int)$stats["total"]) ?></strong>
+        <span class="badge">All uploaded materials</span>
+      </div>
+
+      <div class="card">
+        <small class="muted">PAIRED WITH SKEMA JAWAPAN</small>
+        <strong><?= number_format((int)$stats["complete"]) ?></strong>
+        <span class="badge">Materials with marking schemes</span>
+      </div>
     </section>
 
     <!-- Search + filters -->
     <section class="card filters">
-      <form class="search-bar" style="max-width:none;margin-bottom:16px" action="#" method="get">
-        <input type="search" placeholder="Search by paper title, document ID, subject, or state..." aria-label="Search">
+      <form class="search-bar" style="max-width:none;margin-bottom:16px" action="admin-repository.php" method="GET">
+        <input type="search" name="search" value="<?= e($search) ?>" placeholder="Search by paper title, document ID, subject, or state..." aria-label="Search">
+
+        <input type="hidden" name="subject" value="<?= $subjectId ?>">
+        <input type="hidden" name="state" value="<?= $stateId ?>">
+        <input type="hidden" name="audit" value="<?= e($audit) ?>">
+        <input type="hidden" name="sort" value="<?= e($sort) ?>">
+        <input type="hidden" name="per_page" value="<?= $perPage ?>">
+
         <button class="btn btn-primary" type="submit">Search</button>
+
+
       </form>
-      <div class="filter-row"><strong>SUBJECT</strong><button class="chip active" type="button">All</button>
-          <button class="chip" type="button">Physics</button>
-          <button class="chip" type="button">Biology</button>
-          <button class="chip" type="button">Chemistry</button>
-          <button class="chip" type="button">Mathematics</button>
-          <button class="chip" type="button">Add Maths</button>
-          <button class="chip" type="button">Sejarah</button>
-          <button class="chip" type="button">English</button>
-          <button class="chip" type="button">Pendidikan Islam</button></div>
-      <div class="filter-row"><strong>STATE / TYPE</strong><button class="chip active" type="button">All</button>
-          <button class="chip" type="button">SBP</button>
-          <button class="chip" type="button">MRSM</button>
-          <button class="chip" type="button">Johor</button>
-          <button class="chip" type="button">Selangor</button>
-          <button class="chip" type="button">Kelantan</button>
-          <button class="chip" type="button">Perak</button>
-          <button class="chip" type="button">SPM Sebenar</button></div>
-      <div class="filter-row"><strong>AUDIT STATUS</strong><button class="chip active" type="button">All Papers</button>
-          <button class="chip" type="button">Complete (Paper + Skema)</button>
-          <button class="chip" type="button">Missing Skema Jawapan</button></div>
+      <div class="filter-row">
+        <strong>SUBJECT</strong>
+
+        <a href="admin-repository.php?<?= e(http_build_query(array_merge($_GET, ['subject' => 0, 'page' => 1]))) ?>" class="chip <?= ($subjectId === 0) ? 'active' : '' ?>">
+          All
+        </a>
+
+        <?php foreach ($subjects as $subject): ?>
+
+          <a href="admin-repository.php?<?= e(http_build_query(array_merge($_GET, ['subject' => $subject['subject_id'], 'page' => 1])))  ?>" class="chip <?= ($subjectId === (int)$subject['subject_id']) ? 'active' : '' ?>">
+            <?= e($subject["subject_name"]) ?>
+          </a>
+
+        <?php endforeach; ?>
+      </div>
+
+      <div class="filter-row">
+        <strong>STATE / TYPE</strong>
+
+        <a href="admin-repository.php?<?= e(http_build_query(array_merge($_GET, ['state' => 0, 'page' => 1]))) ?>" class="chip <?= ($stateId === 0) ? 'active' : '' ?>">
+          All
+        </a>
+
+        <?php foreach ($states as $state): ?>
+          <a href="admin-repository.php?<?= e(http_build_query(array_merge($_GET, ['state' => $state['state_id'], 'page' => 1]))) ?>" class="chip <?= ($stateId === (int)$state['state_id']) ? 'active' : '' ?>">
+            <?= e($state["state_name"]) ?>
+          </a>
+        <?php endforeach; ?>
+      </div>
+      <div class="filter-row">
+        <strong>AUDIT STATUS</strong>
+        <a href="admin-repository.php?<?= e(http_build_query(array_merge($_GET, ['audit' => 'all', 'page' => 1]))) ?>" class="chip <?= ($audit === 'all') ? 'active' : '' ?>">
+          All Papers
+        </a>
+
+        <a href="admin-repository.php?<?= e(http_build_query(array_merge($_GET, ['audit' => 'complete', 'page' => 1]))) ?>" class="chip <?= ($audit === 'complete') ? 'active' : '' ?>">
+          Complete (Paper + Skema)
+        </a>
+
+        <a href="admin-repository.php?<?= e(http_build_query(array_merge($_GET, ['audit' => 'missing', 'page' => 1]))) ?>" class="chip <?= ($audit === 'missing') ? 'active' : '' ?>">
+          Missing skema jawapan
+        </a>
+        </div>
     </section>
 
     <!-- Catalog table -->
     <section class="card" style="padding:0">
       <div class="table-tools">
-        <div><h2 style="margin:0;display:inline">Paper Catalog</h2> <span class="badge">Showing 1–10 of 3,542 papers</span></div>
         <div>
-          <label style="display:inline;margin:0">Sort by: <select style="width:auto"><option>Most Recent</option><option>Most Downloaded</option></select></label>
+          <h2 style="margin:0;display:inline">Paper Catalog</h2> 
+          <span class="badge">Showing <?= $startRecord ?>—<?= $endRecord ?> of <?= number_format($totalMaterials) ?> materials</span>
+        </div>
+        <div>
+          <label style="display:inline;margin:0">Sort by: <select style="width:auto">
+              <option>Most Recent</option>
+              <option>Most Downloaded</option>
+            </select></label>
           <button class="btn" type="button">Export CSV</button>
         </div>
       </div>
       <div class="table-wrap" style="border:0;border-radius:0">
         <table>
-          <thead><tr><th>Document ID &amp; Paper Title</th><th>Subject</th><th>State / Type</th><th>Year</th><th>Skema Status</th><th>Downloads</th><th>Actions</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Document ID &amp; Paper Title</th>
+              <th>Subject</th>
+              <th>State / Type</th>
+              <th>Year</th>
+              <th>Skema Status</th>
+              <th>Downloads</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
           <tbody>
-          <tr>
-            <td><strong>2025 SBP Physics — Kertas 1</strong><br><small class="muted">SPM-2025-SBP-PHY-01</small></td>
-            <td>Physics</td><td><span class="badge">SBP</span></td><td>2025</td>
-            <td><span class="badge">Skema Attached</span></td>
-            <td>1,240</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Edit</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr>
-            <td><strong>2024 Johor Mathematics — Kertas 2</strong><br><small class="muted">SPM-2024-JHR-MAT-02</small></td>
-            <td>Mathematics</td><td><span class="badge">Johor</span></td><td>2024</td>
-            <td><span class="badge">Skema Attached</span></td>
-            <td>980</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Edit</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr>
-            <td><strong>2025 Selangor Chemistry — Kertas 1</strong><br><small class="muted">SPM-2025-SGR-CHE-01</small></td>
-            <td>Chemistry</td><td><span class="badge">Selangor</span></td><td>2025</td>
-            <td><span class="badge">Skema Attached</span></td>
-            <td>1,150</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Edit</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr>
-            <td><strong>2024 MRSM Biology — Kertas 2</strong><br><small class="muted">SPM-2024-MRS-BIO-02</small></td>
-            <td>Biology</td><td><span class="badge">MRSM</span></td><td>2024</td>
-            <td><span class="badge">Skema Attached</span></td>
-            <td>840</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Edit</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr>
-            <td><strong>2025 SBP Chemistry — Kertas 2</strong><br><small class="muted">SPM-2025-SBP-CHE-02</small></td>
-            <td>Chemistry</td><td><span class="badge">SBP</span></td><td>2025</td>
-            <td><span class="badge">Skema Attached</span></td>
-            <td>720</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Edit</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr class="row-missing">
-            <td><strong>2024 Selangor Mathematics — Kertas 1</strong><br><small class="muted">SPM-2024-SGR-MAT-01</small></td>
-            <td>Mathematics</td><td><span class="badge">Selangor</span></td><td>2024</td>
-            <td><span class="badge badge-danger">Missing Skema</span></td>
-            <td>630</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Attach</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr>
-            <td><strong>2025 SPM Sebenar English — Kertas 1</strong><br><small class="muted">SPM-2025-KPM-ENG-01</small></td>
-            <td>English</td><td><span class="badge">SPM Sebenar</span></td><td>2025</td>
-            <td><span class="badge">Skema Attached</span></td>
-            <td>1,520</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Edit</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr>
-            <td><strong>2024 Johor Sejarah — Kertas 1</strong><br><small class="muted">SPM-2024-JHR-SEJ-01</small></td>
-            <td>Sejarah</td><td><span class="badge">Johor</span></td><td>2024</td>
-            <td><span class="badge">Skema Attached</span></td>
-            <td>890</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Edit</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr>
-            <td><strong>2025 SBP Add Maths — Kertas 1</strong><br><small class="muted">SPM-2025-SBP-ADM-01</small></td>
-            <td>Add Maths</td><td><span class="badge">SBP</span></td><td>2025</td>
-            <td><span class="badge">Skema Attached</span></td>
-            <td>1,040</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Edit</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
-          <tr class="row-missing">
-            <td><strong>2024 Kelantan Physics — Kertas 2</strong><br><small class="muted">SPM-2024-KTN-PHY-02</small></td>
-            <td>Physics</td><td><span class="badge">Kelantan</span></td><td>2024</td>
-            <td><span class="badge badge-danger">Missing Skema</span></td>
-            <td>410</td>
-            <td><a href="preview-paper.html">View</a> &nbsp; <a href="admin-upload.html">Attach</a> &nbsp; <a href="#">Delete</a></td>
-          </tr>
+
+            <?php if (empty($materials)): ?>
+
+              <tr>
+
+                <td colspan="7" style="text-align: center;padding: 30px;">
+                  No materials found.
+                </td>
+              </tr>
+
+            <?php else: ?>
+
+              <?php foreach ($materials as $material): ?>
+                <tr class="<?= ((int)$material["has_scheme"] === 0) ? 'row-missing' : '' ?>">
+
+                  <!-- Document ID and Title -->
+                  <td>
+                    <strong><?= e($material["material_title"]) ?></strong>
+                    <br>
+                    <small class="muted">
+                      Document ID: #<?= (int)$material["material_id"] ?>
+                    </small>
+                  </td>
+
+                  <!-- Subject -->
+                  <td>
+                    <?= e($material["subject_name"]) ?>
+                  </td>
+
+                  <!-- State / Type -->
+                  <td>
+
+                    <span class="badge">
+                      <?= e($material["state_name"] ?? "National / Not state-specific") ?>
+                    </span>
+                  </td>
+
+
+                  <!-- Year -->
+                  <td>
+                    <?= e($material["year"]) ?>
+                    <br>
+                    <small class="muted"><?= e($material["paper_type"]) ?></small>
+                  </td>
+
+                  <!-- Scheme Status -->
+                  <td>
+                    <?php if ((int)$material["has_scheme"] === 1): ?>
+
+                      <span class="badge">Skema Attached</span>
+
+                    <?php else: ?>
+
+                      <span class="badge badge-danger">Missing Skema</span>
+
+                    <?php endif; ?>
+
+                  </td>
+
+
+                  <!-- Downloads -->
+                  <td>
+                    <?= number_format((int)$material["download_count"]) ?>
+                  </td>
+
+                  <!-- Actions -->
+                  <td>
+
+                    <a href="../<?= e($material["file_path"]) ?>" target="_blank" rel="noopener">View
+                    </a>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            <?php endif; ?>
+
           </tbody>
         </table>
       </div>
       <div class="table-foot">
         <span>Page <strong>1</strong> of <strong>355</strong></span>
         <nav class="pagination" style="margin:0"><a href="#">&lsaquo; Previous</a><a class="active" href="#">1</a><a href="#">2</a><a href="#">3</a><span>…</span><a href="#">355</a><a href="#">Next &rsaquo;</a></nav>
-        <label style="display:inline;margin:0">Rows per page: <select style="width:auto"><option>10</option><option>25</option><option>50</option></select></label>
+        <label style="display:inline;margin:0">Rows per page: <select style="width:auto">
+            <option>10</option>
+            <option>25</option>
+            <option>50</option>
+          </select></label>
       </div>
     </section>
 
@@ -176,14 +454,15 @@
       <div>
         <h4>PLATFORM</h4>
         <ul>
-          <li><a href="index.html">Browse Papers</a></li>
-          <li><a href="spm-timetable.html">SPM Timetable</a></li>
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="admin-repository.html">Admin Console</a></li>
+          <li><a href="index.php">Browse Papers</a></li>
+          <li><a href="spm-timetable.php">SPM Timetable</a></li>
+          <li><a href="about.php">About Us</a></li>
+          <li><a href="admin-repository.php">Admin Console</a></li>
         </ul>
       </div>
     </div>
   </footer>
 
 </body>
+
 </html>

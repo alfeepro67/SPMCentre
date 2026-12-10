@@ -17,6 +17,13 @@ $adminId = (int) $_SESSION["admin_id"];
 $error = "";
 $success = "";
 
+
+//Display upload success message after redirect
+if (isset($_SESSION["upload_success"])) {
+  $success = $_SESSION["upload_success"];
+  unset($_SESSION["upload_success"]);
+}
+
 // Load subjects from database
 $subjects = [];
 $subjectResult = $conn->query("
@@ -50,8 +57,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $stateId = ($stateInput === "") ? null : (int) $stateInput;
   $year = (int) ($_POST["year"] ?? "");
   $paperType = $_POST["paper_type"] ?? "";
-  $paperNumber = trim($_POST["paper_number"] ?? "");
-  $description = trim($_POST["description"] ?? "");
 
 
   //Validate from fields
@@ -64,7 +69,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   } elseif ($year < 2000 || $year > 2100) {
     $error = "Please select a valid year.";
   } elseif (!in_array($paperType, ["Kertas 1", "Kertas 2"], true)) {
-  $error = "Please select a valid paper type.";
+    $error = "Please select a valid paper type.";
   } elseif (!isset($_FILES["qpdf"]) || $_FILES["qpdf"]["error"] !== UPLOAD_ERR_OK) {
     $error = "Please select a question paper PDF.";
   } else {
@@ -139,9 +144,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 
       //Prepare database values
-      $paperNumber = ($paperNumber === "") ? null : $paperNumber;
-      $description = ($description === "") ? null : $description;
-
       $hasScheme = ($schemeFile === null) ? 0 : 1;
       $schemeFileName = $schemeFile["name"] ?? null;
       $schemeFilePath = $schemeFile["path"] ?? null;
@@ -151,33 +153,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       // Insert material into database
       $stmt = $conn->prepare("
 INSERT INTO material (
-material_title,
-subject_id,
-state_id,
-paper_type,
-paper_number,
-year,
-description,
-file_name,
-file_path,
-uploaded_by,
-status,
-has_scheme,
-scheme_file_name,
-scheme_file_path
+    material_title,
+    subject_id,
+    state_id,
+    paper_type,
+    year,
+    file_name,
+    file_path,
+    uploaded_by,
+    status,
+    has_scheme,
+    scheme_file_name,
+    scheme_file_path
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ");
 
       $stmt->bind_param(
-        "siississsisiss",
+        "siisisssisis",
         $title,
         $subjectId,
         $stateId,
         $paperType,
-        $paperNumber,
         $year,
-        $description,
         $questionFile["name"],
         $questionFile["path"],
         $adminId,
@@ -190,7 +188,12 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       $stmt->execute();
       $stmt->close();
 
-      $success = "Material uploaded and published successfully!";
+      // Store success message
+      $_SESSION["upload_success"] = "Material uploaded and published successfully!";
+
+      //Redirect to prevent duplicate upload on refresh
+      header("Location: admin-upload.php");
+      exit();
     } catch (mysqli_sql_exception $e) {
       if ($uploadedQuestionPath !== "" && file_exists($uploadedQuestionPath)) {
         unlink($uploadedQuestionPath);
@@ -317,32 +320,17 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
               </select>
             </div>
+                      <div>
+            <label>Paper Type *</label>
+
+            <div class="seg">
+              <span class="active" data-value="Kertas 1">Kertas 1 (Objektif)</span>
+              <span data-value="Kertas 2">Kertas 2 (Struktur &amp; Esei)</span>
+            </div>
+
+            <input type="hidden" name="paper_type" id="paper_type" value="Kertas 1">
+
           </div>
-
-          <div>
-<label>Paper Type *</label>
-
-<div class="seg">
-  <span class="active" data-value="Kertas 1">Kertas 1 (Objektif)</span>
-  <span data-value="Kertas 2">Kertas 2 (Struktur &amp; Esei)</span>
-</div>
-
-<input type="hidden" name="paper_type" id="paper_type" value="Kertas 1">
-
-            <label for="paper_number">Paper Number</label>
-            <input
-              type="text"
-              id="paper_number"
-              name="paper_number"
-              placeholder="Example: Paper 1, Paper 2, Paper 3">
-
-            <label for="description">Description</label>
-            <textarea
-              id="description"
-              name="description"
-              rows="4"
-              placeholder="Enter a short description of this material">
-</textarea>
           </div>
 
           <div class="card" style="background:var(--canvas);margin-top:16px">
@@ -418,22 +406,27 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   </footer>
 
   <script>
-  const paperOptions = document.querySelectorAll(".seg span");
-  const paperTypeInput = document.getElementById("paper_type");
+    const paperOptions = document.querySelectorAll(".seg span");
+    const paperTypeInput = document.getElementById("paper_type");
 
-  paperOptions.forEach(option => {
-    option.addEventListener("click", function () {
+    paperOptions.forEach(option => {
+      option.addEventListener("click", function() {
 
-      paperOptions.forEach(item => {
-        item.classList.remove("active");
+        paperOptions.forEach(item => {
+          item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+        paperTypeInput.value = this.dataset.value;
       });
-
-      this.classList.add("active");
-
-      paperTypeInput.value = this.dataset.value;
     });
-  });
-</script>
+
+    //Upload success alert 
+    <?php if ($success !== ""): ?>
+      alert(<?= json_encode($success) ?>);
+    <?php endif; ?>
+  </script>
 
 </body>
 

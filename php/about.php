@@ -1,5 +1,4 @@
 <?php
-// about.php - SPMCentre About Us
 session_start();
 $loggedIn = isset($_SESSION['user_id']);
 ?>
@@ -23,12 +22,12 @@ $loggedIn = isset($_SESSION['user_id']);
       --line: #e4e6f2;
       --text: #3b4540;
       --muted: #5d6762;
-      --bg: #fff;
+      --bg: #fff
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
+      margin: 0
     }
 
     body {
@@ -36,23 +35,23 @@ $loggedIn = isset($_SESSION['user_id']);
       color: var(--text);
       background: var(--bg);
       line-height: 1.55;
-      font-size: 15px;
+      font-size: 15px
     }
 
     a {
       color: inherit;
-      text-decoration: none;
+      text-decoration: none
     }
 
     :focus-visible {
       outline: 2px solid var(--green);
-      outline-offset: 3px;
+      outline-offset: 3px
     }
 
     .wrap {
       max-width: 1000px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 20px
     }
 
     .eyebrow {
@@ -60,7 +59,7 @@ $loggedIn = isset($_SESSION['user_id']);
       font-weight: 600;
       letter-spacing: .06em;
       text-transform: uppercase;
-      color: var(--green);
+      color: var(--green)
     }
 
     h1,
@@ -68,7 +67,7 @@ $loggedIn = isset($_SESSION['user_id']);
     h3 {
       color: var(--ink);
       letter-spacing: -.02em;
-      line-height: 1.2;
+      line-height: 1.2
     }
 
     /* nav */
@@ -77,7 +76,7 @@ $loggedIn = isset($_SESSION['user_id']);
       background: #fff;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 10
     }
 
     nav .wrap {
@@ -85,7 +84,7 @@ $loggedIn = isset($_SESSION['user_id']);
       align-items: center;
       justify-content: space-between;
       height: 56px;
-      max-width: 1100px;
+      max-width: 1100px
     }
 
     .brand {
@@ -94,7 +93,7 @@ $loggedIn = isset($_SESSION['user_id']);
       gap: 10px;
       font-weight: 600;
       font-size: 18px;
-      color: var(--ink);
+      color: var(--ink)
     }
 
     .logo {
@@ -103,7 +102,7 @@ $loggedIn = isset($_SESSION['user_id']);
       border-radius: 7px;
       background: var(--green);
       display: grid;
-      place-items: center;
+      place-items: center
     }
 
     .logo svg {
@@ -111,7 +110,7 @@ $loggedIn = isset($_SESSION['user_id']);
       height: 15px;
       stroke: #fff;
       fill: none;
-      stroke-width: 2;
+      stroke-width: 2
     }
 
     .links {
@@ -119,13 +118,13 @@ $loggedIn = isset($_SESSION['user_id']);
       align-items: center;
       gap: 22px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 500
     }
 
     .links .on {
       border-bottom: 2px solid var(--ink);
       padding-bottom: 2px;
-      color: var(--ink);
+      color: var(--ink)
     }
 
     .btn {
@@ -137,21 +136,21 @@ $loggedIn = isset($_SESSION['user_id']);
       border-radius: 999px;
       padding: 9px 20px;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 13px
     }
 
     .avatar {
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: var(--ink);
+      background: var(--ink)
     }
 
     /* hero */
     .hero {
       background: var(--tint);
       text-align: center;
-      padding: 42px 20px 38px;
+      padding: 42px 20px 38px
     }
 
     .badge {
@@ -165,21 +164,21 @@ $loggedIn = isset($_SESSION['user_id']);
       letter-spacing: .05em;
       text-transform: uppercase;
       padding: 4px 12px;
-      border-radius: 999px;
+      border-radius: 999px
     }
 
     .hero h1 {
       font-size: clamp(28px, 5vw, 44px);
       font-weight: 700;
       margin: 20px auto 18px;
-      max-width: 640px;
+      max-width: 640px
     }
 
     .hero p {
       max-width: 430px;
       margin: 0 auto;
       font-size: 13px;
-      color: var(--muted);
+      color: var(--muted)
     }
 
     .chips {
@@ -189,7 +188,7 @@ $loggedIn = isset($_SESSION['user_id']);
       gap: 6px 22px;
       margin-top: 22px;
       font-size: 11px;
-      color: var(--muted);
+      color: var(--muted)
     }
 
     .chips span::before {
@@ -199,7 +198,7 @@ $loggedIn = isset($_SESSION['user_id']);
       height: 8px;
       border: 1.5px solid var(--green);
       border-radius: 50%;
-      margin-right: 7px;
+      margin-right: 7px
     }
 
     /* intro */
@@ -207,27 +206,27 @@ $loggedIn = isset($_SESSION['user_id']);
       display: grid;
       grid-template-columns: 300px 1fr;
       gap: 36px;
-      padding: 40px 20px 36px;
+      padding: 40px 20px 36px
     }
 
     .bench {
       background: var(--tint);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 22px 16px 16px;
+      padding: 22px 16px 16px
     }
 
     .bench-h {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 14px;
+      margin-bottom: 14px
     }
 
     .bench-h h3 {
       font-size: 15px;
       font-weight: 600;
-      margin-top: 3px;
+      margin-top: 3px
     }
 
     .ico {
@@ -236,7 +235,7 @@ $loggedIn = isset($_SESSION['user_id']);
       border-radius: 50%;
       background: var(--mint);
       display: grid;
-      place-items: center;
+      place-items: center
     }
 
     .ico svg {
@@ -244,7 +243,7 @@ $loggedIn = isset($_SESSION['user_id']);
       height: 15px;
       stroke: var(--green);
       fill: none;
-      stroke-width: 2;
+      stroke-width: 2
     }
 
     .stat {
@@ -252,24 +251,24 @@ $loggedIn = isset($_SESSION['user_id']);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 14px 14px 12px;
-      margin-bottom: 10px;
+      margin-bottom: 10px
     }
 
     .stat-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: center
     }
 
     .stat b {
       font-size: 28px;
       color: var(--ink);
       font-weight: 700;
-      letter-spacing: -.02em;
+      letter-spacing: -.02em
     }
 
     .stat b.g {
-      color: var(--green);
+      color: var(--green)
     }
 
     .tag {
@@ -278,14 +277,14 @@ $loggedIn = isset($_SESSION['user_id']);
       background: var(--mint);
       color: var(--green);
       padding: 2px 9px;
-      border-radius: 999px;
+      border-radius: 999px
     }
 
     .stat p {
       font-size: 11px;
       color: var(--muted);
       margin-top: 4px;
-      line-height: 1.4;
+      line-height: 1.4
     }
 
     .bench-f {
@@ -293,49 +292,49 @@ $loggedIn = isset($_SESSION['user_id']);
       justify-content: space-between;
       font-size: 10.5px;
       margin-top: 16px;
-      color: var(--muted);
+      color: var(--muted)
     }
 
     .bench-f b {
       color: var(--ink);
-      font-weight: 600;
+      font-weight: 600
     }
 
     .story h2 {
       font-size: clamp(22px, 3vw, 28px);
       font-weight: 700;
-      margin: 8px 0 18px;
+      margin: 8px 0 18px
     }
 
     .story p {
       font-size: 12.5px;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 14px
     }
 
     .pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
-      margin-top: 20px;
+      margin-top: 20px
     }
 
     .pt {
       display: flex;
-      gap: 10px;
+      gap: 10px
     }
 
     .pt .ico {
       flex: none;
       width: 30px;
-      height: 30px;
+      height: 30px
     }
 
     .pt b {
       display: block;
       color: var(--ink);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 600
     }
 
     .pt span {
@@ -343,25 +342,25 @@ $loggedIn = isset($_SESSION['user_id']);
       color: var(--muted);
       display: block;
       line-height: 1.45;
-      margin-top: 2px;
+      margin-top: 2px
     }
 
     /* standard */
     .std {
       background: var(--tint);
       padding: 30px 0 42px;
-      text-align: center;
+      text-align: center
     }
 
     .std h2 {
       font-size: 22px;
       font-weight: 700;
-      margin: 6px 0 6px;
+      margin: 6px 0 6px
     }
 
     .std>.wrap>p {
       font-size: 11.5px;
-      color: var(--muted);
+      color: var(--muted)
     }
 
     .cards {
@@ -369,7 +368,7 @@ $loggedIn = isset($_SESSION['user_id']);
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
       margin-top: 22px;
-      text-align: left;
+      text-align: left
     }
 
     .card {
@@ -378,26 +377,26 @@ $loggedIn = isset($_SESSION['user_id']);
       border-radius: 12px;
       padding: 20px 16px 16px;
       display: flex;
-      flex-direction: column;
+      flex-direction: column
     }
 
     .card .ico {
       border-radius: 8px;
       width: 30px;
       height: 30px;
-      margin-bottom: 14px;
+      margin-bottom: 14px
     }
 
     .card h3 {
       font-size: 14px;
       font-weight: 600;
-      margin-bottom: 10px;
+      margin-bottom: 10px
     }
 
     .card p {
       font-size: 11px;
       color: var(--muted);
-      flex: 1;
+      flex: 1
     }
 
     .foot {
@@ -411,7 +410,7 @@ $loggedIn = isset($_SESSION['user_id']);
       padding: 8px 12px;
       font-size: 10px;
       font-weight: 500;
-      color: var(--green);
+      color: var(--green)
     }
 
     .foot svg {
@@ -419,7 +418,7 @@ $loggedIn = isset($_SESSION['user_id']);
       height: 12px;
       stroke: var(--green);
       fill: none;
-      stroke-width: 2;
+      stroke-width: 2
     }
 
     /* origin */
@@ -428,13 +427,13 @@ $loggedIn = isset($_SESSION['user_id']);
       border-radius: 14px;
       padding: 18px 20px;
       margin: 26px 20px 28px;
-      max-width: 960px;
+      max-width: 960px
     }
 
     @media(min-width:1000px) {
       .origin {
         margin-left: auto;
-        margin-right: auto;
+        margin-right: auto
       }
     }
 
@@ -442,30 +441,30 @@ $loggedIn = isset($_SESSION['user_id']);
       display: flex;
       align-items: center;
       gap: 14px;
-      flex-wrap: wrap;
+      flex-wrap: wrap
     }
 
     .o-row .logo {
       width: 34px;
       height: 34px;
-      border-radius: 9px;
+      border-radius: 9px
     }
 
     .o-info {
       flex: 1;
-      min-width: 220px;
+      min-width: 220px
     }
 
     .o-info b {
       display: block;
       color: var(--ink);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 600
     }
 
     .o-info span {
       font-size: 11px;
-      color: var(--muted);
+      color: var(--muted)
     }
 
     .pill {
@@ -475,7 +474,7 @@ $loggedIn = isset($_SESSION['user_id']);
       padding: 8px 16px;
       font-size: 12px;
       font-weight: 500;
-      color: var(--ink);
+      color: var(--ink)
     }
 
     .adv {
@@ -487,14 +486,14 @@ $loggedIn = isset($_SESSION['user_id']);
       border-radius: 8px;
       padding: 11px 16px;
       margin-top: 14px;
-      font-size: 11px;
+      font-size: 11px
     }
 
     .adv b {
       font-size: 9.5px;
       letter-spacing: .06em;
       text-transform: uppercase;
-      color: var(--ink);
+      color: var(--ink)
     }
 
     .adv span::before {
@@ -504,7 +503,7 @@ $loggedIn = isset($_SESSION['user_id']);
       height: 6px;
       border-radius: 50%;
       background: var(--green);
-      margin-right: 6px;
+      margin-right: 6px
     }
 
     /* team */
@@ -514,32 +513,32 @@ $loggedIn = isset($_SESSION['user_id']);
       align-items: flex-end;
       margin-bottom: 12px;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 6px
     }
 
     .team-h h2 {
       font-size: 16px;
       font-weight: 600;
-      margin-top: 2px;
+      margin-top: 2px
     }
 
     .team-h span {
       font-size: 10.5px;
-      color: var(--muted);
+      color: var(--muted)
     }
 
     .team {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 12px;
-      padding-bottom: 36px;
+      padding-bottom: 36px
     }
 
     .m {
       background: var(--tint);
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 14px 12px 12px;
+      padding: 14px 12px 12px
     }
 
     .av {
@@ -553,43 +552,43 @@ $loggedIn = isset($_SESSION['user_id']);
       display: grid;
       place-items: center;
       border: 2px solid var(--mint);
-      margin-bottom: 12px;
+      margin-bottom: 12px
     }
 
     .m h3 {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 600
     }
 
     .m .role {
       font-size: 9px;
       color: var(--green);
       font-weight: 500;
-      margin-bottom: 8px;
+      margin-bottom: 8px
     }
 
     .m p {
       font-size: 10px;
       color: var(--muted);
       line-height: 1.45;
-      min-height: 44px;
+      min-height: 44px
     }
 
     .m .role {
-      min-height: 26px;
+      min-height: 26px
     }
 
     .m small {
       display: block;
       font-size: 9px;
       color: var(--muted);
-      margin-top: 12px;
+      margin-top: 12px
     }
 
     /* notice */
     .notice-band {
       background: var(--tint);
-      padding: 26px 0;
+      padding: 26px 0
     }
 
     .notice {
@@ -600,40 +599,40 @@ $loggedIn = isset($_SESSION['user_id']);
       display: flex;
       gap: 14px;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: wrap
     }
 
     .notice .ico {
       border-radius: 8px;
       flex: none;
-      align-self: flex-start;
+      align-self: flex-start
     }
 
     .notice div {
       flex: 1;
-      min-width: 260px;
+      min-width: 260px
     }
 
     .notice .eyebrow span {
       font-weight: 400;
       text-transform: none;
       letter-spacing: 0;
-      color: var(--muted);
+      color: var(--muted)
     }
 
     .notice p {
       font-size: 10.5px;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 6px
     }
 
     .notice p b {
-      color: var(--ink);
+      color: var(--ink)
     }
 
     .notice .btn {
       border-radius: 8px;
-      padding: 12px 24px;
+      padding: 12px 24px
     }
 
     /* footer */
@@ -641,29 +640,29 @@ $loggedIn = isset($_SESSION['user_id']);
       border-top: 1px solid var(--ink);
       padding: 26px 0 30px;
       font-size: 11px;
-      color: var(--muted);
+      color: var(--muted)
     }
 
     footer .wrap {
       display: grid;
       grid-template-columns: 1.2fr 1fr 1fr;
-      gap: 30px;
+      gap: 30px
     }
 
     footer .brand {
       font-size: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 12px
     }
 
     footer .logo {
       width: 18px;
       height: 18px;
-      border-radius: 5px;
+      border-radius: 5px
     }
 
     footer .logo svg {
       width: 11px;
-      height: 11px;
+      height: 11px
     }
 
     footer h4 {
@@ -672,48 +671,48 @@ $loggedIn = isset($_SESSION['user_id']);
       text-transform: uppercase;
       color: var(--ink);
       font-weight: 600;
-      margin-bottom: 10px;
+      margin-bottom: 10px
     }
 
     footer h4+div,
     footer .col a {
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 6px
     }
 
     footer .col a:hover {
-      color: var(--ink);
+      color: var(--ink)
     }
 
     footer .n {
       font-weight: 600;
       color: var(--ink);
-      font-size: 12.5px;
+      font-size: 12.5px
     }
 
     @media(max-width:820px) {
       .links a:not(.on):not(.btn) {
-        display: none;
+        display: none
       }
 
       .intro {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr
       }
 
       .cards {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr
       }
 
       .team {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr
       }
 
       footer .wrap {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr
       }
 
       .pair {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr
       }
     }
   </style>
@@ -737,11 +736,9 @@ $loggedIn = isset($_SESSION['user_id']);
             <use href="#cap" />
           </svg></span>SPMCentre</a>
       <div class="links">
-        <a href="spm-timetable.php">SPM Timetable</a>
-        <a class="on" href="about.php" aria-current="page">About Us</a>
+        <a href="spm-timetable.php">SPM Timetable</a><a class="on" href="about.php" aria-current="page">About Us</a>
         <?php if ($loggedIn): ?>
-          <a class="btn" href="login.php?logout=1">Log Out</a>
-          <span class="avatar" aria-hidden="true"></span>
+          <a class="btn" href="login.php?logout=1">Log Out</a><span class="avatar" aria-hidden="true"></span>
         <?php else: ?>
           <a href="login.php">Log In</a>
           <a class="btn" href="signup.php">Sign Up</a>

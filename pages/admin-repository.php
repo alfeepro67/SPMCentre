@@ -3,7 +3,7 @@ session_start();
 
 require_once __DIR__ . '/../config/db.php';
 
-//Check whether an admin is logged in
+// Check whether an admin is logged in
 if (!isset($_SESSION["admin_id"])) {
   header("Location: admin-login.php");
   exit();
@@ -27,9 +27,13 @@ $audit = $_GET["audit"] ?? "all";
 // Sorting
 $sort = $_GET["sort"] ?? "recent";
 
+if (!in_array($sort, ["recent", "downloads"], true)) {
+  $sort = "recent";
+}
+
 $orderBy = ($sort === "downloads") ? "m.download_count DESC, m.material_id DESC" : "m.uploaded_at DESC, m.material_id DESC";
 
-//Pagination
+// Pagination
 $page = max(1, (int)($_GET["page"] ?? 1));
 
 $perPage = (int)($_GET["per_page"] ?? 10);
@@ -40,7 +44,7 @@ if (!in_array($perPage, [10, 25, 50], true)) {
 
 $offset = ($page - 1) * $perPage;
 
-//Build filters
+// Build filters
 $where = [];
 $params = [];
 $types = "";
@@ -83,6 +87,63 @@ if ($audit === "complete") {
 
 $whereSQL = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
 
+// Export materials as CSV
+if (isset($_GET["export"]) && $_GET["export"] === "csv") {
+  $exportSQL = "
+  
+  SELECT
+  m.material_id,
+  m.material_title,
+  s.subject_name,
+  st.state_name,
+  m.year,
+  m.paper_type,
+  m.download_count,
+  m.has_scheme
+  FROM material m
+  JOIN subject s ON m.subject_id = s.subject_id
+  LEFT JOIN state st ON m.state_id = st.state_id
+  $whereSQL
+  ORDER BY $orderBy
+  ";
+
+  $exportStmt = $conn->prepare($exportSQL);
+
+  if (!empty($params)) {
+    $exportStmt->bind_param($types, ...$params);
+  }
+
+  $exportStmt->execute();
+  $exportResult = $exportStmt->get_result();
+
+  // Set CSV dwonload headers
+  header("Content-Type: text/csv; charset=utf-8");
+  header("Content-Disposition: attachment; filename=spmcentre_repository.csv");
+
+  // Create CSV output
+  $output = fopen("php://output", "w");
+
+  // CSV column headings
+  fputcsv($output, ["Material ID", "Material Title", "Subject", "State", "Year", "Paper Type", "Downloads", "Marking Scheme"]);
+
+  // Export each material
+  while ($row = $exportResult->fetch_assoc()) {
+    fputcsv($output, [
+      $row["material_id"],
+      $row["material_title"],
+      $row["subject_name"],
+      $row["state_name"] ?? "National / Not state-specific",
+      $row["year"],
+      $row["paper_type"],
+      $row["download_count"],
+      ((int)$row["has_scheme"] === 1) ? "Yes" : "No"
+    ]);
+  }
+  fclose($output);
+  $exportStmt->close();
+  exit();
+}
+
 
 // Count filtered materials
 $countSQL = "
@@ -114,7 +175,7 @@ if ($page > $totalPages) {
 }
 
 // Calculate displayed record range
-$startRecord = ($totalMaterials > 0) ? $offset + 1: 0;
+$startRecord = ($totalMaterials > 0) ? $offset + 1 : 0;
 $endRecord = min($offset + $perPage, $totalMaterials);
 
 // Get materials
@@ -228,7 +289,7 @@ function pageLink($pageNumber)
       <nav class="main-nav">
         <a href="admin-repository.php" class="active">Paper Repository</a>
         <a href="admin-upload.php">Upload Paper</a>
-        <a href="index.php">View Public Site</a>
+        <a href="../index.php">View Public Site</a>
         <a class="btn btn-primary" href="admin-upload.php">+ Upload New Paper</a>
       </nav>
     </div>
@@ -317,22 +378,54 @@ function pageLink($pageNumber)
         <a href="admin-repository.php?<?= e(http_build_query(array_merge($_GET, ['audit' => 'missing', 'page' => 1]))) ?>" class="chip <?= ($audit === 'missing') ? 'active' : '' ?>">
           Missing skema jawapan
         </a>
-        </div>
+      </div>
     </section>
 
     <!-- Catalog table -->
     <section class="card" style="padding:0">
       <div class="table-tools">
         <div>
-          <h2 style="margin:0;display:inline">Paper Catalog</h2> 
+          <h2 style="margin:0;display:inline">Paper Catalog</h2>
           <span class="badge">Showing <?= $startRecord ?>—<?= $endRecord ?> of <?= number_format($totalMaterials) ?> materials</span>
         </div>
         <div>
-          <label style="display:inline;margin:0">Sort by: <select style="width:auto">
-              <option>Most Recent</option>
-              <option>Most Downloaded</option>
-            </select></label>
-          <button class="btn" type="button">Export CSV</button>
+
+          <form method="GET" action="admin-repository.php" style="display:inline">
+
+            <input type="hidden" name="search" value="<?= e($search) ?>">
+            <input type="hidden" name="subject" value="<?= $subjectId ?>">
+            <input type="hidden" name="state" value="<?= $stateId ?>">
+            <input type="hidden" name="audit" value="<?= e($audit) ?>">
+            <input type="hidden" name="per_page" value="<?= $perPage ?>">
+
+            <label style="display: inline;margin:0">
+              Sort by:
+
+              <select name="sort" style="width:auto" onchange="this.form.submit()">
+
+                <option value="recent" <?= ($sort === "recent") ? "selected" :  "" ?>>
+                  Most Recent
+                </option>
+                <option value="downloads" <?= ($sort === "downloads") ? "selected" :  "" ?>>
+                  Most Downloaded
+                </option>
+
+              </select>
+            </label>
+          </form>
+          <form method="GET" action="admin-repository.php" style="display:inline">
+
+            <input type="hidden" name="search" value="<?= e($search) ?>">
+            <input type="hidden" name="subject" value="<?= $subjectId ?>">
+            <input type="hidden" name="state" value="<?= $stateId ?>">
+            <input type="hidden" name="audit" value="<?= e($audit) ?>">
+            <input type="hidden" name="sort" value="<?= e($sort) ?>">
+            <input type="hidden" name="per_page" value="<?= $perPage ?>">
+
+            <button class="btn" type="submit" name="export" value="csv">
+              Export CSV
+            </button>
+          </form>
         </div>
       </div>
       <div class="table-wrap" style="border:0;border-radius:0">
@@ -417,8 +510,15 @@ function pageLink($pageNumber)
                   <!-- Actions -->
                   <td>
 
-                    <a href="../<?= e($material["file_path"]) ?>" target="_blank" rel="noopener">View
+                    <a href="../<?= e($material["file_path"]) ?>" target="_blank" rel="noopener">
+                      View
                     </a>
+
+                    |
+
+                    <a href ="admin-edit-material.php?id=<?= (int)$material["material_id"] ?>">
+                      Edit
+                  </a>
                   </td>
                 </tr>
               <?php endforeach; ?>
@@ -427,15 +527,74 @@ function pageLink($pageNumber)
           </tbody>
         </table>
       </div>
+
       <div class="table-foot">
-        <span>Page <strong>1</strong> of <strong>355</strong></span>
-        <nav class="pagination" style="margin:0"><a href="#">&lsaquo; Previous</a><a class="active" href="#">1</a><a href="#">2</a><a href="#">3</a><span>…</span><a href="#">355</a><a href="#">Next &rsaquo;</a></nav>
-        <label style="display:inline;margin:0">Rows per page: <select style="width:auto">
-            <option>10</option>
-            <option>25</option>
-            <option>50</option>
-          </select></label>
+
+        <span>
+          Page <strong><?= $page ?></strong> of <strong> <?= $totalPages ?> </strong>
+        </span>
+
+        <nav class="pagination" style="margin:0">
+
+          <?php if ($page > 1): ?>
+            <a href="<?= e(pageLink($page - 1)) ?>">
+              &lsaquo; Previous
+            </a>
+          <?php else: ?>
+            <span>&lsaquo; Previous</span>
+          <?php endif; ?>
+
+          <?php
+          $startPage = max(1, $page - 2);
+          $endPage = min($totalPages, $page + 2);
+
+          for ($i = $startPage; $i <= $endPage; $i++): ?>
+
+            <a class="<?= ($i === $page) ? 'active' : '' ?>" href="<?= e(pageLink($i)) ?>">
+              <?= $i ?>
+            </a>
+          <?php endfor; ?>
+
+          <?php if ($page < $totalPages): ?>
+
+            <a href="<?= e(pageLink($page + 1)) ?>">
+              Next &rsaquo;
+            </a>
+
+          <?php else: ?>
+            <span>Next &rsaquo;</span>
+          <?php endif; ?>
+
+        </nav>
+
+        <form method="GET" action="admin-repository.php" style="display:inline">
+
+          <input type="hidden" name="search" value="<?= e($search) ?>">
+          <input type="hidden" name="subject" value="<?= e($subjectId) ?>">
+          <input type="hidden" name="state" value="<?= e($stateId) ?>">
+          <input type="hidden" name="audit" value="<?= e($audit) ?>">
+          <input type="hidden" name="sort" value="<?= e($sort) ?>">
+
+          <label style="display:inline;margin:0">
+            Rows per page:
+
+            <select name="per_page" style="width:auto" onchange="this.form.submit()">
+
+              <option value="10" <?= ($perPage === 10) ? 'selected' : '' ?>>
+                10
+              </option>
+              <option value="25" <?= ($perPage === 25) ? 'selected' : '' ?>>
+                25
+              </option>
+              <option value="50" <?= ($perPage === 50) ? 'selected' : '' ?>>
+                50
+              </option>
+            </select>
+          </label>
+        </form>
       </div>
+
+
     </section>
 
   </main>
@@ -444,7 +603,7 @@ function pageLink($pageNumber)
   <footer class="site-footer">
     <div class="container">
       <div>
-        <a class="logo" href="index.html">SPMCentre</a>
+        <a class="logo" href="../index.php">SPMCentre</a>
         <p class="muted">&copy; 2026 SPMCentre. All rights reserved.<br>The authoritative academic repository for national examination revision.</p>
       </div>
       <div>
@@ -454,7 +613,7 @@ function pageLink($pageNumber)
       <div>
         <h4>PLATFORM</h4>
         <ul>
-          <li><a href="index.php">Browse Papers</a></li>
+          <li><a href="../index.php">Browse Papers</a></li>
           <li><a href="spm-timetable.php">SPM Timetable</a></li>
           <li><a href="about.php">About Us</a></li>
           <li><a href="admin-repository.php">Admin Console</a></li>

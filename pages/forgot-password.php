@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Log In | SPMCentre</title>
+  <title>Forgot Password | SPMCentre</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -11,12 +11,12 @@
   <!-- Header -->
   <header class="site-header">
     <div class="container">
-      <a class="logo" href="index.html">SPMCentre</a>
+      <a class="logo" href="../index.php">SPMCentre</a>
       <nav class="main-nav">
-        <a href="spm-timetable.html">SPM Timetable</a>
-        <a href="about.html">About Us</a>
-        <a href="login.html">Log In</a>
-        <a class="btn btn-primary" href="signup.html">Sign Up</a>
+        <a href="spm-timetable.php">SPM Timetable</a>
+        <a href="about.php">About Us</a>
+        <a href="login.php">Log In</a>
+        <a class="btn btn-primary" href="signup.php">Sign Up</a>
       </nav>
     </div>
   </header>
@@ -24,22 +24,15 @@
   <main class="auth-wrap">
     <section class="card auth-card">
       <div class="logo">SPMCentre</div>
-      <div class="auth-note">Log in to download exam papers and marking schemes.</div>
-      <div class="tabs">
-        <a href="login.html" class="active">Log In</a>
-        <a href="signup.html">Sign Up</a>
-      </div>
+      <div class="auth-note">Forgot your password? Enter your email to reset it.</div>
+      
       <form action="#" method="post">
         <label for="email">Email Address</label>
         <input type="email" id="email" name="email" placeholder="student@example.com" required>
-
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" placeholder="Enter your password" required>
-
-        <p style="text-align:right;margin:8px 0"><a href="forgot-password.html">Forgot password?</a></p>
-        <button class="btn btn-primary btn-block" type="submit">Log In</button>
+        <p class="muted" style="font-size:13px">We will send a one-time password (OTP) to this email.</p>
+        <a class="btn btn-primary btn-block" href="request-otp.php">Send OTP</a>
       </form>
-      <p class="center muted">Don't have an account? <a href="signup.html"><strong>Sign Up</strong></a></p>
+      <p class="center muted"><a href="login.php">&lsaquo; Back to Log In</a></p>
     </section>
   </main>
 
@@ -47,7 +40,7 @@
   <footer class="site-footer">
     <div class="container">
       <div>
-        <a class="logo" href="index.html">SPMCentre</a>
+        <a class="logo" href="../index.php">SPMCentre</a>
         <p class="muted">&copy; 2026 SPMCentre. All rights reserved.<br>The authoritative academic repository for national examination revision.</p>
       </div>
       <div>
@@ -57,9 +50,9 @@
       <div>
         <h4>PLATFORM</h4>
         <ul>
-          <li><a href="index.html">Browse Papers</a></li>
-          <li><a href="spm-timetable.html">SPM Timetable</a></li>
-          <li><a href="about.html">About Us</a></li>
+          <li><a href="../index.php">Browse Papers</a></li>
+          <li><a href="spm-timetable.php">SPM Timetable</a></li>
+          <li><a href="about.php">About Us</a></li>
           
         </ul>
       </div>

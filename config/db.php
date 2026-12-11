@@ -2,9 +2,9 @@
 $host = 'localhost';
 $db   = 'spmcentre';
 $user = 'root';
-$pass = 'MyNewPassword123'; // Ganti dengan password root MySQL kau
+$pass = ''; // Ganti dengan password root MySQL kau
 
-$conn = new mysqli($host, $user, $pass, $db);
+$conn = new mysqli($host, $user, $pass, $db, 3306);
 if ($conn->connect_error) {
     die('Database connection failed: ' . $conn->connect_error);
 }

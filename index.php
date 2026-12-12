@@ -22,10 +22,10 @@ $perPage  = 9;
 $offset   = ($page - 1) * $perPage;
 
 // Lookup options for filter chips
-$subjectsRes = $conn->query("SELECT subject_id, subject_name, subject_code FROM subject ORDER BY subject_name ASC");
+$subjectsRes = $conn->query("SELECT subject_id, subject_name, subject_code FROM subjects ORDER BY subject_name ASC");
 $subjectsList = $subjectsRes ? $subjectsRes->fetch_all(MYSQLI_ASSOC) : [];
 
-$statesRes = $conn->query("SELECT state_id, state_name, state_code FROM state ORDER BY state_name ASC");
+$statesRes = $conn->query("SELECT state_id, state_name, state_code FROM states ORDER BY state_name ASC");
 $statesList = $statesRes ? $statesRes->fetch_all(MYSQLI_ASSOC) : [];
 
 $yearsList = ['2025', '2024', '2023', '2022', '2021'];

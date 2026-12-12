@@ -144,13 +144,12 @@ if (isset($_GET["export"]) && $_GET["export"] === "csv") {
   exit();
 }
 
-
 // Count filtered materials
 $countSQL = "
 SELECT COUNT(*) AS total
-FROM material m
-JOIN subject s ON m.subject_id = s.subject_id
-LEFT JOIN state st ON m.state_id = st.state_id
+FROM materials m
+JOIN subjects s ON m.subject_id = s.subject_id
+LEFT JOIN states st ON m.state_id = st.state_id
 $whereSQL
 ";
 
@@ -516,9 +515,9 @@ function pageLink($pageNumber)
 
                     |
 
-                    <a href ="admin-edit-material.php?id=<?= (int)$material["material_id"] ?>">
+                    <a href="admin-edit-material.php?id=<?= (int)$material["material_id"] ?>">
                       Edit
-                  </a>
+                    </a>
                   </td>
                 </tr>
               <?php endforeach; ?>

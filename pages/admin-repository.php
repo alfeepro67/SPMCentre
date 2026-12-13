@@ -16,6 +16,11 @@ function e($value)
   return htmlspecialchars((string)($value ?? ""), ENT_QUOTES, "UTF-8");
 }
 
+// Ungkapan SQL (ikut spmcentre.sql: table materials, column paper_id & paper_title)
+// download_count = bilangan rekod 'Download' dalam audit_logs, has_scheme = ada fail skema
+$downloadSQL = "(SELECT COUNT(*) FROM audit_logs a WHERE a.paper_id = m.paper_id AND a.activity_type = 'Download')";
+$hasSchemeSQL = "(m.scheme_file_path IS NOT NULL)";
+
 // Search
 $search = trim($_GET["search"] ?? "");
 
@@ -31,7 +36,7 @@ if (!in_array($sort, ["recent", "downloads"], true)) {
   $sort = "recent";
 }
 
-$orderBy = ($sort === "downloads") ? "m.download_count DESC, m.material_id DESC" : "m.uploaded_at DESC, m.material_id DESC";
+$orderBy = ($sort === "downloads") ? "$downloadSQL DESC, m.paper_id DESC" : "m.uploaded_at DESC, m.paper_id DESC";
 
 // Pagination
 $page = max(1, (int)($_GET["page"] ?? 1));
@@ -51,8 +56,9 @@ $types = "";
 
 if ($search !== "") {
   $where[] = "(
-  CAST(m.material_id AS CHAR) LIKE ?
-  OR m.material_title LIKE ?
+  CAST(m.paper_id AS CHAR) LIKE ?
+  OR m.document_code LIKE ?
+  OR m.paper_title LIKE ?
   OR s.subject_name LIKE ?
   OR st.state_name LIKE ?
   )";
@@ -63,8 +69,9 @@ if ($search !== "") {
   $params[] = $keyword;
   $params[] = $keyword;
   $params[] = $keyword;
+  $params[] = $keyword;
 
-  $types .= "ssss";
+  $types .= "sssss";
 }
 
 if ($subjectId > 0) {
@@ -80,9 +87,9 @@ if ($stateId > 0) {
 }
 
 if ($audit === "complete") {
-  $where[] = "m.has_scheme = 1";
+  $where[] = "$hasSchemeSQL = 1";
 } elseif ($audit === "missing") {
-  $where[] = "m.has_scheme = 0";
+  $where[] = "$hasSchemeSQL = 0";
 }
 
 $whereSQL = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
@@ -92,17 +99,18 @@ if (isset($_GET["export"]) && $_GET["export"] === "csv") {
   $exportSQL = "
   
   SELECT
-  m.material_id,
-  m.material_title,
+  m.paper_id,
+  m.document_code,
+  m.paper_title,
   s.subject_name,
   st.state_name,
   m.year,
   m.paper_type,
-  m.download_count,
-  m.has_scheme
-  FROM material m
-  JOIN subject s ON m.subject_id = s.subject_id
-  LEFT JOIN state st ON m.state_id = st.state_id
+  $downloadSQL AS download_count,
+  $hasSchemeSQL AS has_scheme
+  FROM materials m
+  JOIN subjects s ON m.subject_id = s.subject_id
+  LEFT JOIN states st ON m.state_id = st.state_id
   $whereSQL
   ORDER BY $orderBy
   ";
@@ -124,13 +132,14 @@ if (isset($_GET["export"]) && $_GET["export"] === "csv") {
   $output = fopen("php://output", "w");
 
   // CSV column headings
-  fputcsv($output, ["Material ID", "Material Title", "Subject", "State", "Year", "Paper Type", "Downloads", "Marking Scheme"]);
+  fputcsv($output, ["Paper ID", "Document Code", "Paper Title", "Subject", "State", "Year", "Paper Type", "Downloads", "Marking Scheme"]);
 
   // Export each material
   while ($row = $exportResult->fetch_assoc()) {
     fputcsv($output, [
-      $row["material_id"],
-      $row["material_title"],
+      $row["paper_id"],
+      $row["document_code"],
+      $row["paper_title"],
       $row["subject_name"],
       $row["state_name"] ?? "National / Not state-specific",
       $row["year"],
@@ -180,19 +189,20 @@ $endRecord = min($offset + $perPage, $totalMaterials);
 // Get materials
 $sql = "
 SELECT
-m.material_id,
-m.material_title,
+m.paper_id,
+m.document_code,
+m.paper_title,
 m.paper_type,
 m.year,
-m.download_count,
-m.has_scheme,
+$downloadSQL AS download_count,
+$hasSchemeSQL AS has_scheme,
 m.file_path,
 m.scheme_file_path,
 s.subject_name,
 st.state_name
-FROM material m
-JOIN subject s ON m.subject_id = s.subject_id
-LEFT JOIN state st ON m.state_id = st.state_id
+FROM materials m
+JOIN subjects s ON m.subject_id = s.subject_id
+LEFT JOIN states st ON m.state_id = st.state_id
 $whereSQL
 ORDER BY $orderBy
 LIMIT ? OFFSET ?
@@ -226,9 +236,9 @@ $stmt->close();
 $statsResult = $conn->query("
 SELECT
 COUNT(*) AS total,
-COALESCE(SUM(has_scheme = 1), 0) AS complete,
-COALESCE(SUM(has_scheme = 0), 0) AS missing
-FROM material
+COALESCE(SUM(scheme_file_path IS NOT NULL), 0) AS complete,
+COALESCE(SUM(scheme_file_path IS NULL), 0) AS missing
+FROM materials
 ");
 
 $stats = $statsResult->fetch_assoc();
@@ -238,7 +248,7 @@ $subjects = [];
 
 $subjectResult = $conn->query("
 SELECT subject_id, subject_name
-FROM subject
+FROM subjects
 ORDER BY subject_name ASC
 ");
 
@@ -251,7 +261,7 @@ $states = [];
 
 $stateResult = $conn->query("
 SELECT state_id, state_name
-FROM state
+FROM states
 ORDER BY state_name ASC
 ");
 
@@ -458,10 +468,10 @@ function pageLink($pageNumber)
 
                   <!-- Document ID and Title -->
                   <td>
-                    <strong><?= e($material["material_title"]) ?></strong>
+                    <strong><?= e($material["paper_title"]) ?></strong>
                     <br>
                     <small class="muted">
-                      Document ID: #<?= (int)$material["material_id"] ?>
+                      Document ID: <?= e($material["document_code"]) ?> (#<?= (int)$material["paper_id"] ?>)
                     </small>
                   </td>
 
@@ -515,7 +525,7 @@ function pageLink($pageNumber)
 
                     |
 
-                    <a href="admin-edit-material.php?id=<?= (int)$material["material_id"] ?>">
+                    <a href="admin-edit-material.php?id=<?= (int)$material["paper_id"] ?>">
                       Edit
                     </a>
                   </td>

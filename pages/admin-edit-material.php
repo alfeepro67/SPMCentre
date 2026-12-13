@@ -4,13 +4,14 @@ session_start();
 require_once __DIR__ . '/../config/db.php';
 
 // 1) Admin session verification
-if (!isset($_SESSION["admin_id"]) && !isset($_SESSION["user_id"])) {
+// Sama macam admin-upload.php: hanya admin yang login melalui admin-login.php dibenarkan
+if (!isset($_SESSION["admin_id"])) {
     header("Location: admin-login.php");
     exit();
 }
 
-$adminId = (int) ($_SESSION["admin_id"] ?? $_SESSION["user_id"]);
-$adminName = $_SESSION["admin_name"] ?? $_SESSION["full_name"] ?? "Admin";
+$adminId = (int) $_SESSION["admin_id"];
+$adminName = $_SESSION["admin_name"] ?? "Admin";
 
 function e($value)
 {
@@ -246,7 +247,7 @@ WHERE paper_id = ?
 ");
 
             $updateStmt->bind_param(
-                "ssiisiiisissi",
+                "ssiisiississi",
                 $newDocCode,
                 $title,
                 $subjectId,

@@ -28,7 +28,7 @@ $subjectsList = $subjectsRes ? $subjectsRes->fetch_all(MYSQLI_ASSOC) : [];
 $statesRes = $conn->query("SELECT state_id, state_name, state_code FROM states ORDER BY state_name ASC");
 $statesList = $statesRes ? $statesRes->fetch_all(MYSQLI_ASSOC) : [];
 
-$yearsList = ['2025', '2024', '2023', '2022', '2021'];
+$yearsList = ['2025', '2024'];
 
 // Build dynamic prepared WHERE clause against v_material_catalog
 $where  = ["status = 'Published'"];
@@ -36,7 +36,7 @@ $types  = '';
 $params = [];
 
 if ($q !== '') {
-  $where[] = "(material_title LIKE ? OR subject_name LIKE ? OR state_name LIKE ? OR paper_type LIKE ?)";
+  $where[] = "(paper_title LIKE ? OR subject_name LIKE ? OR state_name LIKE ? OR paper_type LIKE ?)";
   $like     = '%' . $q . '%';
   $types   .= 'ssss';
   $params[] = $like;
@@ -46,9 +46,8 @@ if ($q !== '') {
 }
 
 if ($subject !== '') {
-  $where[]  = "(subject_name = ? OR subject_code = ?)";
-  $types   .= 'ss';
-  $params[] = $subject;
+  $where[]  = "(subject_name = ?)";
+  $types   .= 's';
   $params[] = $subject;
 }
 
@@ -73,10 +72,10 @@ $whereSql = 'WHERE ' . implode(' AND ', $where);
 
 switch ($sort) {
   case 'newest':
-    $orderSql = 'ORDER BY uploaded_at DESC, material_id DESC';
+    $orderSql = 'ORDER BY uploaded_at DESC, paper_id DESC';
     break;
   case 'year':
-    $orderSql = 'ORDER BY year DESC, paper_number ASC, material_id DESC';
+    $orderSql = 'ORDER BY year DESC, paper_number ASC, paper_id DESC';
     break;
   case 'popular':
   default:
@@ -179,9 +178,7 @@ function buildIndexUrl(array $overrides = []): string
 
     <!-- Hero + search -->
     <section class="hero">
-      <span class="badge">VERIFIED SPM PAST YEAR &amp; TRIAL ARCHIVE 2021–2025</span>
       <h1>The Centralised Hub for Malaysian SPM Revision</h1>
-      <p>Access high-definition trial questions, exact marking schemes, and SPM state papers curated systematically for national exam candidates.</p>
       <form class="search-bar" action="index.php" method="get">
         <?php if ($subject !== ''): ?><input type="hidden" name="subject" value="<?= htmlspecialchars($subject) ?>"><?php endif; ?>
         <?php if ($state !== ''): ?><input type="hidden" name="state" value="<?= htmlspecialchars($state) ?>"><?php endif; ?>
@@ -195,8 +192,9 @@ function buildIndexUrl(array $overrides = []): string
 
     <!-- Filters -->
     <section class="card filters" aria-label="Filters">
-      <div class="filter-row">
-        <strong>SUBJECT</strong>
+      <div class="filter-row filter-row-top">
+        <strong class="filter-label">SUBJECT</strong>
+        <div class="filter-chips">
         <?php foreach ($subjectsList as $sub): ?>
           <?php
           $isActive = strcasecmp($subject, $sub['subject_name']) === 0 || strcasecmp($subject, $sub['subject_code']) === 0;
@@ -206,10 +204,12 @@ function buildIndexUrl(array $overrides = []): string
             <?= htmlspecialchars($sub['subject_name']) ?>
           </a>
         <?php endforeach; ?>
+        </div>
       </div>
 
-      <div class="filter-row">
-        <strong>STATE / TYPE</strong>
+      <div class="filter-row filter-row-top">
+        <strong class="filter-label">STATE / TYPE</strong>
+        <div class="filter-chips">
         <?php foreach ($statesList as $st): ?>
           <?php
           $isActive = strcasecmp($state, $st['state_name']) === 0 || strcasecmp($state, $st['state_code']) === 0;
@@ -219,10 +219,12 @@ function buildIndexUrl(array $overrides = []): string
             <?= htmlspecialchars($st['state_name']) ?>
           </a>
         <?php endforeach; ?>
+        </div>
       </div>
 
-      <div class="filter-row">
-        <strong>SPM YEAR</strong>
+      <div class="filter-row filter-row-top">
+        <strong class="filter-label">SPM YEAR</strong>
+        <div class="filter-chips">
         <?php foreach ($yearsList as $yr): ?>
           <?php
           $isActive = ($year === $yr);
@@ -232,6 +234,7 @@ function buildIndexUrl(array $overrides = []): string
             <?= htmlspecialchars($yr) ?>
           </a>
         <?php endforeach; ?>
+        </div>
       </div>
 
       <div class="applied">
@@ -293,14 +296,14 @@ function buildIndexUrl(array $overrides = []): string
                 <span class="source"><?= htmlspecialchars(strtoupper($paper['state_name'])) ?></span>
                 <span><?= htmlspecialchars($sizeMb) ?> &middot; PDF</span>
               </div>
-              <h3><?= htmlspecialchars($paper['material_title']) ?></h3>
+              <h3><?= htmlspecialchars($paper['paper_title']) ?></h3>
               <?php if ((int)$paper['has_scheme'] === 1): ?>
                 <span class="badge">Skema Jawapan</span>
               <?php else: ?>
                 <span class="muted">Paper Only</span>
               <?php endif; ?>
               <div class="actions">
-                <a class="btn" href="pages/preview-paper.php?id=<?= (int)$paper['material_id'] ?>">Preview</a>
+                <a class="btn" href="pages/preview-paper.php?id=<?= (int)$paper['paper_id'] ?>">Preview</a>
                 <a class="btn btn-primary" href="<?= $paperUrl ?>" download>Download</a>
               </div>
             </article>

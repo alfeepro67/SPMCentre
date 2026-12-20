@@ -266,6 +266,24 @@ select:focus {
   font-size: 13px;
 }
 
+/* Index filter rows: keep wrapped chips aligned beside the label */
+.filter-row-top {
+  align-items: flex-start;
+}
+
+.filter-label {
+  flex-shrink: 0;
+  padding-top: 7px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
 .applied {
   display: flex;
   flex-wrap: wrap;

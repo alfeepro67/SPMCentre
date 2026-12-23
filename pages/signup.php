@@ -95,7 +95,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       }
       $check->close();
     } catch (mysqli_sql_exception $e) {
-      $error = "Registration failed." . $e->getMessage();
+      $error = "Registration failed. Please try again.";
     }
   }
 }

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 24, 2026 at 06:11 PM
+-- Generation Time: Dec 24, 2026 at 06:59 PM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.5.13
 
@@ -178,7 +178,15 @@ INSERT INTO `material` (`material_id`, `material_title`, `subject_id`, `state_id
 (101, '2024 Pulau Pinang English ---- Paper 1', 2, 12, 'Kertas 1', NULL, '2024', 'question_0d93890d4922d572f027e41b33de5e8b.pdf', 'uploads/materials/question_0d93890d4922d572f027e41b33de5e8b.pdf', NULL, '0', 'uploads/materials/scheme_8eb45173171b22194b52c3f9f2043d07.pdf', 1, 1, '2026-12-24 16:07:20', '0', 0),
 (102, '2024 Pulau Pinang English ---- Paper 2', 2, 12, 'Kertas 2', NULL, '2024', 'question_833b71dd81db47bcbc0f76f40421d9a6.pdf', 'uploads/materials/question_833b71dd81db47bcbc0f76f40421d9a6.pdf', NULL, NULL, NULL, 0, 1, '2026-12-24 16:07:47', '0', 0),
 (103, '2024 Sabah English ---- Paper 1', 2, 14, 'Kertas 1', NULL, '2024', 'question_5fd71b27f26cc90a4d6f14aeb2a63150.pdf', 'uploads/materials/question_5fd71b27f26cc90a4d6f14aeb2a63150.pdf', NULL, '0', 'uploads/materials/scheme_a2f73122f4a7c4ae12d5f2fd33c6d3ba.pdf', 1, 1, '2026-12-24 16:13:22', '0', 0),
-(104, '2024 Sabah English ---- Paper 2', 2, 14, 'Kertas 2', NULL, '2024', 'question_c56bc9a5ad5258c546ac35271548e83c.pdf', 'uploads/materials/question_c56bc9a5ad5258c546ac35271548e83c.pdf', NULL, '0', 'uploads/materials/scheme_e034dee7c6117895f14c55e7fee0a28c.pdf', 1, 1, '2026-12-24 16:13:54', '0', 0);
+(104, '2024 Sabah English ---- Paper 2', 2, 14, 'Kertas 2', NULL, '2024', 'question_c56bc9a5ad5258c546ac35271548e83c.pdf', 'uploads/materials/question_c56bc9a5ad5258c546ac35271548e83c.pdf', NULL, '0', 'uploads/materials/scheme_e034dee7c6117895f14c55e7fee0a28c.pdf', 1, 1, '2026-12-24 16:13:54', '0', 0),
+(105, '2024 SBP English ---- Paper 1', 2, 4, 'Kertas 1', NULL, '2024', 'question_1a0211d612955c70a2a3775b6ee66bbe.pdf', 'uploads/materials/question_1a0211d612955c70a2a3775b6ee66bbe.pdf', NULL, '0', 'uploads/materials/scheme_4802c117c4b40241911c82f272662aa1.pdf', 1, 1, '2026-12-24 17:41:56', '0', 0),
+(106, '2024 SBP English ---- Paper 2', 2, 4, 'Kertas 2', NULL, '2024', 'question_cef7a24f5ed233f750aea604475f8deb.pdf', 'uploads/materials/question_cef7a24f5ed233f750aea604475f8deb.pdf', NULL, NULL, NULL, 0, 1, '2026-12-24 17:42:25', '0', 0),
+(107, '2024 Sarawak English ---- Paper 1', 2, 15, 'Kertas 1', NULL, '2024', 'question_8203885f46b0b1b830267f948300715f.pdf', 'uploads/materials/question_8203885f46b0b1b830267f948300715f.pdf', NULL, '0', 'uploads/materials/scheme_5675028ba7e572c8c248e3c19888cf76.pdf', 1, 1, '2026-12-24 17:44:20', '0', 0),
+(108, '2024 Sarawak English ---- Paper 2', 2, 15, 'Kertas 2', NULL, '2024', 'question_cb5742567e79d3eff3c1f8f87f02e907.pdf', 'uploads/materials/question_cb5742567e79d3eff3c1f8f87f02e907.pdf', NULL, NULL, NULL, 0, 1, '2026-12-24 17:46:35', '0', 0),
+(109, '2024 Selangor English ---- Paper 1', 2, 3, 'Kertas 1', NULL, '2024', 'question_8c1e113a453c6fe49632b2e5d856b7bf.pdf', 'uploads/materials/question_8c1e113a453c6fe49632b2e5d856b7bf.pdf', NULL, '0', 'uploads/materials/scheme_9b7aa73eb88bca3640b1360127d7e4b3.pdf', 1, 1, '2026-12-24 17:49:49', '0', 0),
+(110, '2024 Selangor English ---- Paper 2', 2, 3, 'Kertas 2', NULL, '2024', 'question_f2741003a3c3cd86000115d27efec8c1.pdf', 'uploads/materials/question_f2741003a3c3cd86000115d27efec8c1.pdf', NULL, NULL, NULL, 0, 1, '2026-12-24 17:50:22', '0', 0),
+(111, '2024 Terengganu English ---- Paper 1', 2, 10, 'Kertas 1', NULL, '2025', 'question_9df9b809919adece888c5c0d88fec574.pdf', 'uploads/materials/question_9df9b809919adece888c5c0d88fec574.pdf', NULL, '0', 'uploads/materials/scheme_212bb4e0cca8f84e41b95ca94216b166.pdf', 1, 1, '2026-12-24 17:55:51', '0', 0),
+(112, '2024 Terengganu English ---- Paper 2', 2, 10, 'Kertas 2', NULL, '2024', 'question_067895c693cddfd865b82a0b0fe20e78.pdf', 'uploads/materials/question_067895c693cddfd865b82a0b0fe20e78.pdf', NULL, NULL, NULL, 0, 1, '2026-12-24 17:56:19', '0', 0);
 
 -- --------------------------------------------------------
 
@@ -344,7 +352,7 @@ ALTER TABLE `admin`
 -- AUTO_INCREMENT for table `material`
 --
 ALTER TABLE `material`
-  MODIFY `material_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=105;
+  MODIFY `material_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=113;
 
 --
 -- AUTO_INCREMENT for table `state`

@@ -28,7 +28,7 @@ if (isset($_SESSION["upload_success"])) {
 $subjects = [];
 $subjectResult = $conn->query("
 SELECT subject_id, subject_name
-FROM subject
+FROM subjects
 ORDER BY subject_name ASC
 ");
 
@@ -40,7 +40,7 @@ while ($row = $subjectResult->fetch_assoc()) {
 $states = [];
 $stateResult = $conn->query("
 SELECT state_id, state_name
-FROM state
+FROM states
 ORDER BY state_name ASC
 ");
 
@@ -320,17 +320,17 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
               </select>
             </div>
-                      <div>
-            <label>Paper Type *</label>
+            <div>
+              <label>Paper Type *</label>
 
-            <div class="seg">
-              <span class="active" data-value="Kertas 1">Kertas 1 (Objektif)</span>
-              <span data-value="Kertas 2">Kertas 2 (Struktur &amp; Esei)</span>
+              <div class="seg">
+                <span class="active" data-value="Kertas 1">Kertas 1 (Objektif)</span>
+                <span data-value="Kertas 2">Kertas 2 (Struktur &amp; Esei)</span>
+              </div>
+
+              <input type="hidden" name="paper_type" id="paper_type" value="Kertas 1">
+
             </div>
-
-            <input type="hidden" name="paper_type" id="paper_type" value="Kertas 1">
-
-          </div>
           </div>
 
           <div class="card" style="background:var(--canvas);margin-top:16px">

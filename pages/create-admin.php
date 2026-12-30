@@ -1,6 +1,14 @@
-
 <?php
+session_start();
+
+if (!isset($_SESSION["admin_id"])) {
+    header("Location: admin-login.php");
+    exit;
+}
+
+
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/mail.php';
 
 $message = "";
 
@@ -9,50 +17,121 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");
     $full_name = trim($_POST["full_name"] ?? "");
     $email = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
 
     if (
         $username === "" ||
         $full_name === "" ||
-        $email === "" ||
-        $password === ""
+        $email === ""
     ) {
         $message = "Please fill in all fields.";
-
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $message = "Please enter a valid email address.";
-
-    } elseif (strlen($password) < 8) {
-        $message = "Password must be at least 8 characters.";
-
     } else {
         try {
-            // Hash the password
-            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-            // Insert admin account
+            // Check whether username or email already exists
             $stmt = $conn->prepare("
-                INSERT INTO `admin`
-                (username, full_name, email, password)
-                VALUES (?, ?, ?, ?)
-            ");
+    SELECT admin_id
+    FROM admin
+    WHERE username = ? OR email = ?
+");
 
-            $stmt->bind_param(
-                "ssss",
-                $username,
-                $full_name,
-                $email,
-                $hashedPassword
-            );
-
+            $stmt->bind_param("ss", $username, $email);
             $stmt->execute();
+
+            $result = $stmt->get_result();
+
+            $exists = $result->num_rows > 0;
+
             $stmt->close();
 
-            $message = "Admin account created successfully!";
+            if ($exists) {
 
+                $message = "Username or email already exists.";
+            } else {
+                // Generate 6-Digit OTP
+                $otp = (string) random_int(100000, 999999);
+
+                // Hash OTP
+                $otpHash = password_hash($otp, PASSWORD_DEFAULT);
+
+                // Generate random unusable password for pending account
+                $temporaryPassword = password_hash(
+                    bin2hex(random_bytes(32)),
+                    PASSWORD_DEFAULT
+                );
+
+                // OTP expires in 5 minutes
+                $expiresAt = date(
+                    "Y-m-d H:i:s",
+                    time() + 300
+                );
+
+                // Insert pending admin account
+                $stmt = $conn->prepare("
+            INSERT INTO admin
+            (
+            username,
+            full_name,
+            email,
+            password,
+            account_status,
+            otp_hash,
+            otp_expires_at,
+            otp_attempts
+            )
+            VALUES(?, ?, ?, ?, 'Pending', ?, ?, 0)
+            ");
+
+                $stmt->bind_param(
+                    "ssssss",
+                    $username,
+                    $full_name,
+                    $email,
+                    $temporaryPassword,
+                    $otpHash,
+                    $expiresAt
+                );
+
+                $stmt->execute();
+
+                $adminId = $conn->insert_id;
+
+                $stmt->close();
+
+                try {
+                    // Send admin invitation OTP
+                    sendAdminInvitationOTP($email, $otp);
+
+
+                    // Store pending main ID in session
+                    $_SESSION["pending_admin_id"] = $adminId;
+
+                    header("Location: verify-admin-otp.php");
+                    exit;
+                } catch (Throwable $e) {
+                    // Remove pending account if email fails
+                    $deleteStmt = $conn->prepare("
+                DELETE FROM admin
+                WHERE admin_id = ?
+                AND account_status = 'Pending'
+                ");
+
+
+                    $deleteStmt->bind_param("i", $adminId);
+                    $deleteStmt->execute();
+                    $deleteStmt->close();
+
+                    error_log($e->getMessage());
+
+                    $message = "Unable to send invitation email. Please try again.";
+                }
+            }
         } catch (mysqli_sql_exception $e) {
+
             error_log($e->getMessage());
-            $message = "Unable to create account. Username or email may already exist.";
+
+            $message = "Unable to create admin account. Please try again";
         }
     }
 }
@@ -60,6 +139,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -69,38 +149,45 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <body>
 
-<main class="auth-wrap">
-    <section class="card auth-card">
+    <main class="auth-wrap">
+        <section class="card auth-card">
 
-        <div class="logo">SPMCentre</div>
-        <h2>Create First Admin Account</h2>
+            <div class="logo">SPMCentre</div>
+            <h2>Create Admin Account</h2>
 
-        <?php if ($message !== ""): ?>
-            <p><?= htmlspecialchars($message) ?></p>
-        <?php endif; ?>
+            <p>
+                Enter the details of the new administrator.
+                An OTP will be sent to their email address.
+            </p>
 
-        <form action="create-admin.php" method="post">
+            <?php if ($message !== ""): ?>
+                <p>
+                    <?= htmlspecialchars($message) ?>
+                </p>
 
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" required>
+            <?php endif; ?>
 
-            <label for="full_name">Full Name</label>
-            <input type="text" id="full_name" name="full_name" required>
+            <form action="create-admin.php" method="post">
 
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" required>
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
 
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" minlength="8" required>
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" required>
 
-            <button class="btn btn-primary btn-block" type="submit">
-                Create Admin Account
-            </button>
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required>
 
-        </form>
+                <br>
+                <button class="btn btn-primary btn-block" type="submit">
+                    Send OTP
+                </button>
 
-    </section>
-</main>
+            </form>
+
+        </section>
+    </main>
 
 </body>
+
 </html>

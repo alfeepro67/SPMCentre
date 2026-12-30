@@ -1,0 +1,12 @@
+
+# Uploaded PDF files
+uploads/**/*.pdf
+
+# ZIP backup shared separately
+uploads/materials.zip
+
+# Composer dependencies
+vendor/
+
+# Local environment files
+.env

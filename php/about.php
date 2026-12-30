@@ -327,9 +327,7 @@ $loggedIn = isset($_SESSION['user_id']);
     .pt .ico {
       flex: none;
       width: 30px;
-      height: 30px;
-      display: grid;
-      place-items: center;
+      height: 30px
     }
 
     .pt b {
@@ -939,8 +937,6 @@ $loggedIn = isset($_SESSION['user_id']);
         </div>
       </div>
     </section>
-  </main>
-
   </main>
 
   <footer>

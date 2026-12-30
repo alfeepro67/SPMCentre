@@ -26,11 +26,13 @@
       <div class="logo">SPMCentre</div>
       <div class="auth-note">Forgot your password? Enter your email to reset it.</div>
       
-      <form action="#" method="post">
+      <form action="request-otp.php" method="post">
         <label for="email">Email Address</label>
         <input type="email" id="email" name="email" placeholder="student@example.com" required>
         <p class="muted" style="font-size:13px">We will send a one-time password (OTP) to this email.</p>
-        <a class="btn btn-primary btn-block" href="request-otp.php">Send OTP</a>
+        <button class ="btn btn-primary btn-block" type="submit">
+          Send OTP
+          </button>
       </form>
       <p class="center muted"><a href="login.php">&lsaquo; Back to Log In</a></p>
     </section>

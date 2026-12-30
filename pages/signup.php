@@ -1,9 +1,9 @@
 <?php
+session_start();
 require_once __DIR__ . '/../config/db.php';
 
 // Message variables
 $error = "";
-$success = "";
 
 //1. Process registration form
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -89,13 +89,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $stmt->execute();
 
-        $success = "Account created successfully! You can now log in.";
-
         $stmt->close();
+        $check->close();
+
+        $_SESSION['signup_message'] = "Your account has been created successfully.";
+
+        header("Location: login.php");
+        exit;
+
       }
       $check->close();
     } catch (mysqli_sql_exception $e) {
-      $error = "Registration failed." . $e->getMessage();
+      $error = "Registration failed. Please try again.";
     }
   }
 }
@@ -139,11 +144,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       <?php if ($error !== ""): ?>
         <p class="error-message">
           <?= htmlspecialchars($error) ?>
-        </p>
-      <?php endif; ?>
-        <?php if ($success !== ""): ?>
-        <p class="success-message">
-        <?= htmlspecialchars($success) ?>
         </p>
       <?php endif; ?>
 

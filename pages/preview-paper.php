@@ -1,11 +1,86 @@
+<?php
+session_start();
+
+require_once __DIR__ . '/../config/db.php';
+
+// Get material ID from URL
+$materialId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+if (!$materialId || $materialId <= 0) {
+  die("Invalid material ID.");
+}
+
+// Get material information from database
+$stmt = $conn->prepare("
+SELECT
+m.*,
+s.subject_name,
+st.state_name
+FROM material m
+INNER JOIN subject s ON m.subject_id = s.subject_id
+INNER JOIN state st ON m.state_id = st.state_id
+WHERE m.material_id = ?
+AND m.status = 'Published'
+");
+
+$stmt->bind_param("i", $materialId);
+$stmt->execute();
+
+$result = $stmt->get_result();
+$paper = $result->fetch_assoc();
+$stmt->close();
+
+if (!$paper) {
+  die("Material not found or not published.");
+}
+
+//PDF file paths
+$paperUrl = '../' . ltrim($paper['file_path'], '/');
+
+$schemeUrl = !empty($paper['scheme_file_path']) ? '../' . ltrim($paper['scheme_file_path'], '/') : '';
+
+$sizeMb = number_format((float)$paper['file_size_kb'] / 1024, 1);
+// Get related materials with the same subject
+$relatedStmt = $conn->prepare("
+ SELECT
+ material_id,
+ material_title,
+ paper_type,
+ paper_number,
+ year,
+ has_scheme,
+ file_path,
+ scheme_file_path,
+ state_name
+ FROM material m
+ INNER JOIN state st ON m.state_id = st.state_id
+ WHERE m.subject_id = ?
+ AND material_id != ?
+ AND status = 'Published'
+ ORDER BY year DESC, material_id DESC
+ LIMIT 3
+");
+
+$relatedStmt->bind_param(
+  "ii",
+  $paper['subject_id'],
+  $materialId
+);
+
+$relatedStmt->execute();
+$relatedResult = $relatedStmt->get_result();
+?>
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2025 SBP Physics — Kertas 1 | SPMCentre</title>
+  <title><?= htmlspecialchars($paper['material_title']) ?> | SPMCentre</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
 
   <!-- Header -->
@@ -24,83 +99,180 @@
   <main class="container">
 
     <!-- Breadcrumb -->
-    <nav class="breadcrumb"><a href="../index.php">Home</a> &rsaquo; <a href="../index.php">Physics</a> &rsaquo; <strong>2025 SBP Physics — Kertas 1</strong></nav>
+    <nav class="breadcrumb">
+      <a href="../index.php">Home</a>
+      &rsaquo;
+      <a href="../index.php"><?= htmlspecialchars($paper['subject_name']) ?></a>
+      &rsaquo;
+      <strong><?= htmlspecialchars($paper['material_title']) ?></strong>
+    </nav>
 
     <!-- Document header -->
     <section class="card doc-header">
       <div>
-        <small class="muted">DOCUMENT ID: SPM-2025-SBP-PHY-01</small> <span class="badge">Verified Archive</span>
-        <h1>2025 SBP Physics — Kertas 1</h1>
+        <small class="muted">
+          DOCUMENT ID: SPM-<?= (int)$paper['material_id'] ?>
+        </small>
+
+        <span class="badge">Verified Archive</span>
+
+        <h1><?= htmlspecialchars($paper['material_title']) ?></h1>
+
         <div class="tags">
-          <span class="badge">Subject: Physics</span>
-          <span class="badge">State/Type: SBP</span>
-          <span class="badge">Year: 2025</span>
-          <span class="badge">Skema Jawapan Available</span>
+          <span class="badge">
+            Subject: <?= htmlspecialchars($paper['subject_name']) ?>
+          </span>
+
+          <span class="badge">
+            State/Type: <?= htmlspecialchars($paper['state_name']) ?>
+          </span>
+
+          <span class="badge">
+            Year: <?= htmlspecialchars($paper['year']) ?>
+          </span>
+
+          <?php if ((int)$paper['has_scheme'] === 1): ?>
+            <span class="badge">Skema Jawapan Available</span>
+          <?php endif; ?>
         </div>
       </div>
+
       <div>
-        <a class="btn btn-primary" href="#" download>Download Question Paper</a>
-        <a class="btn" href="#" download>Download Marking Scheme</a>
+        <a class="btn btn-primary"
+          href="<?= htmlspecialchars($paperUrl) ?>"
+          download>
+          Download Question Paper
+        </a>
+
+        <?php if ($schemeUrl !== ''): ?>
+          <a class="btn"
+            href="<?= htmlspecialchars($schemeUrl) ?>"
+            download>
+            Download Marking Scheme
+          </a>
+        <?php endif; ?>
       </div>
     </section>
 
     <!-- Quick stats -->
     <section class="stats-strip">
-      <div><small>Exam Duration</small><strong>1h 15m</strong></div>
-      <div><small>Total Questions</small><strong>40 Items (MCQ)</strong></div>
-      <div><small>Total Marks</small><strong>40 Marks</strong></div>
-      <div><small>File Size</small><strong>2.4 MB (PDF)</strong></div>
+      <div>
+        <small>Paper Type</small>
+        <strong><?= htmlspecialchars($paper['paper_type']) ?></strong>
+      </div>
+
+      <div>
+        <small>Paper Number</small>
+        <strong><?= htmlspecialchars($paper['paper_number']) ?></strong>
+      </div>
+
+      <div>
+        <small>Year</small>
+        <strong><?= htmlspecialchars($paper['year']) ?></strong>
+      </div>
+
+      <div>
+        <small>File Size</small>
+        <strong><?= $sizeMb ?> MB</strong>
+      </div>
     </section>
 
     <!-- PDF viewer -->
     <section class="viewer" aria-label="PDF viewer">
       <div class="viewer-bar">
-        <span>2025_SBP_Physics_P1.pdf <small>2.4 MB</small></span>
-        <span>&lsaquo; 1 / 24 &rsaquo; &nbsp; &minus; 100% + </span>
-        <span>Print &nbsp; Download &nbsp; Fullscreen</span>
+        <span> <?= htmlspecialchars(basename($paper['file_name'])) ?>
+          <small><?= $sizeMb ?> MB</small>
+        </span>
+
+        <span>PDF Document</span>
+        <span>
+          <a href="<?= htmlspecialchars($paperUrl) ?>" target="_blank">
+            Open PDF
+          </a>
+        </span>
       </div>
+
       <div class="viewer-page">
-        <!-- Replace with <iframe src="paper.pdf"> or PDF.js later -->
-        <p class="center muted">[ PDF page preview placeholder ]</p>
+        <iframe src="<?= htmlspecialchars($paperUrl) ?>"
+          width="100%"
+          height="700px"
+          style="border:none;"
+          title="PDF Preview">
+        </iframe>
       </div>
-      <div class="viewer-bar"><span>Encrypted Academic Delivery &bull; Document Verified Authentic</span><span>Resolution: 300 DPI</span></div>
     </section>
 
     <!-- Related -->
     <section>
       <div class="list-head">
-        <div><small class="muted">CONTINUE PRACTICING</small><h2>Related Physics Examination Papers</h2></div>
-        <a href="../index.php">View Archive &rarr;</a>
+        <div>
+          <small class="muted">CONTINUE PRACTICING</small>
+          <h2>Related <?= htmlspecialchars($paper['subject_name']) ?> Materials</h2>
+        </div>
+
+        <a href="../index.php">View archive &rarr;</a>
       </div>
+
       <div class="related-grid">
-        <article class="card">
-          <div class="meta muted"><span class="badge">2025 SBP</span> <small>Paper 2</small></div>
-          <h3>2025 SBP Physics — Kertas 2 (Struktur &amp; Esei)</h3>
-          <p class="muted">Skema Jawapan Included</p>
-          <div class="actions" style="display:flex;gap:8px">
-            <a class="btn" style="flex:1;text-align:center" href="preview-paper.php">Preview</a>
-            <a class="btn btn-primary" href="#" download>&darr;</a>
-          </div>
-        </article>
-        <article class="card">
-          <div class="meta muted"><span class="badge">2024 SBP</span> <small>Paper 1</small></div>
-          <h3>2024 SBP Physics — Kertas 1 (Objektif)</h3>
-          <p class="muted">Skema Jawapan Included</p>
-          <div class="actions" style="display:flex;gap:8px">
-            <a class="btn" style="flex:1;text-align:center" href="preview-paper.php">Preview</a>
-            <a class="btn btn-primary" href="#" download>&darr;</a>
-          </div>
-        </article>
-        <article class="card">
-          <div class="meta muted"><span class="badge">2025 MRSM</span> <small>Paper 1</small></div>
-          <h3>2025 MRSM Physics — Kertas 1 (Objektif)</h3>
-          <p class="muted">Skema Jawapan Included</p>
-          <div class="actions" style="display:flex;gap:8px">
-            <a class="btn" style="flex:1;text-align:center" href="preview-paper.php">Preview</a>
-            <a class="btn btn-primary" href="#" download>&darr;</a>
-          </div>
-        </article>
+        <?php if ($relatedResult->num_rows > 0): ?>
+
+          <?php while ($related = $relatedResult->fetch_assoc()): ?>
+
+            <?php
+            $relatedPaperUrl = '../' . ltrim($related['file_path'], '/');
+            ?>
+
+            <article class="card">
+            
+            <div class="meta muted">
+                <span class="badge">
+                  <?= htmlspecialchars($related['state_name']) ?>
+                </span>
+
+                <small>
+                  <?= htmlspecialchars($related['year']) ?>
+                </small>
       </div>
+      <h3>
+        <?= htmlspecialchars($related['material_title']) ?>
+      </h3>
+
+      <p class="muted">
+        <?= htmlspecialchars($related['paper_type']) ?>
+        - Paper
+        <?= htmlspecialchars($related['paper_number']) ?>
+      </p>
+
+      <?php if (!empty($related['scheme_file_path'])): ?>
+        <p class="muted">Skema Jawapan Included</p>
+      <?php else: ?>
+        <p class="muted">No Skema Jawapan</p>
+      <?php endif; ?>
+
+      <div class="actions" style="display:flex;gap:8px">
+        <a
+          class="btn"
+          style="flex:1;text-align:center"
+          href="preview-paper.php?id=<?= (int)$related['material_id'] ?>">
+          Preview
+        </a>
+
+        <a
+          class="btn btn-primary"
+          href="<?= htmlspecialchars($relatedPaperUrl) ?>"
+          download>
+          &darr;
+        </a>
+      </div>
+      </article>
+
+    <?php endwhile; ?>
+  <?php else: ?>
+    <p class="muted">
+      No related materials available
+    </p>
+  <?php endif; ?>
+  </div>
     </section>
 
   </main>
@@ -122,11 +294,15 @@
           <li><a href="../index.php">Browse Papers</a></li>
           <li><a href="spm-timetable.php">SPM Timetable</a></li>
           <li><a href="about.php">About Us</a></li>
-          
+
         </ul>
       </div>
     </div>
   </footer>
 
+  <?php
+  $relatedStmt->close();
+  ?>
 </body>
+
 </html>

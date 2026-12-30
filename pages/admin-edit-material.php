@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once ("admin-auth.php");
 
 require_once __DIR__ . '/../config/db.php';
 
@@ -26,8 +27,8 @@ if (isset($_SESSION["edit_success"])) {
     unset($_SESSION["edit_success"]);
 }
 
-// 2) Retrieve material by ID (paper_id)
-$paperId = (int) ($_GET["id"] ?? $_POST["paper_id"] ?? 0);
+// 2) Retrieve material by ID (material_id)
+$paperId = (int) ($_GET["id"] ?? $_POST["material_id"] ?? 0);
 
 if ($paperId <= 0) {
     header("Location: admin-repository.php");
@@ -38,7 +39,7 @@ if ($paperId <= 0) {
 $subjects = [];
 $subjectResult = $conn->query("
 SELECT subject_id, subject_name, subject_code
-FROM subjects
+FROM subject
 ORDER BY subject_name ASC
 ");
 while ($row = $subjectResult->fetch_assoc()) {
@@ -48,7 +49,7 @@ while ($row = $subjectResult->fetch_assoc()) {
 $states = [];
 $stateResult = $conn->query("
 SELECT state_id, state_name, state_code
-FROM states
+FROM state
 ORDER BY state_name ASC
 ");
 while ($row = $stateResult->fetch_assoc()) {
@@ -58,32 +59,28 @@ while ($row = $stateResult->fetch_assoc()) {
 // Fetch existing material information
 $fetchStmt = $conn->prepare("
 SELECT
-  m.paper_id,
-  m.document_code,
-  m.paper_title,
-  m.subject_id,
-  m.state_id,
-  m.paper_type,
-  m.paper_number,
-  m.year,
-  m.description,
-  m.duration_minutes,
-  m.total_questions,
-  m.total_marks,
-  m.file_name,
-  m.file_path,
-  m.file_size_kb,
-  m.scheme_file_name,
-  m.scheme_file_path,
-  m.status,
-  s.subject_name,
-  s.subject_code,
-  st.state_name,
-  st.state_code
-FROM materials m
-JOIN subjects s ON m.subject_id = s.subject_id
-JOIN states st ON m.state_id = st.state_id
-WHERE m.paper_id = ?
+    m.material_id,
+    m.material_title,
+    m.subject_id,
+    m.state_id,
+    m.paper_type,
+    m.paper_number,
+    m.year,
+    m.file_name,
+    m.file_path,
+    m.file_size_kb,
+    m.scheme_file_name,
+    m.scheme_file_path,
+    m.has_scheme,
+    m.status,
+    s.subject_name,
+    s.subject_code,
+    st.state_name,
+    st.state_code
+FROM material m
+JOIN subject s ON m.subject_id = s.subject_id
+LEFT JOIN state st ON m.state_id = st.state_id
+WHERE m.material_id = ?
 LIMIT 1
 ");
 $fetchStmt->bind_param("i", $paperId);
@@ -97,12 +94,11 @@ if (!$material) {
 }
 
 // Default form values from existing record
-$title = $material["paper_title"];
+$title = $material["material_title"];
 $subjectId = (int) $material["subject_id"];
 $stateId = (int) $material["state_id"];
 $year = (int) $material["year"];
 $paperType = $material["paper_type"];
-$paperNumber = (int) $material["paper_number"];
 
 // Process form submission
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -112,7 +108,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $stateId = (int) ($_POST["state"] ?? 0);
     $year = (int) ($_POST["year"] ?? 0);
     $paperType = trim($_POST["paper_type"] ?? "");
-    $paperNumber = (int) ($_POST["paper_number"] ?? $material["paper_number"]);
 
     $subjectMap = [];
     foreach ($subjects as $sub) {
@@ -133,10 +128,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Please select a valid state or institution.";
     } elseif ($year < 2000 || $year > (int)date("Y") + 1) {
         $error = "Please select a valid year.";
-    } elseif (!in_array($paperType, ["Trial Paper", "Past Year Paper"], true)) {
+    } elseif (!in_array($paperType, ["Kertas 1", "Kertas 2"], true)) {
         $error = "Please select a valid paper type.";
-    } elseif (!in_array($paperNumber, [1, 2, 3], true)) {
-        $error = "Please select a valid paper number (Kertas 1, 2, or 3).";
     } else {
         $newQuestionFile = null;
         $newSchemeFile = null;
@@ -219,65 +212,72 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $finalSchemeName = ($newSchemeFile !== null) ? $newSchemeFile["original_name"] : $material["scheme_file_name"];
             $finalSchemePath = ($newSchemeFile !== null) ? $newSchemeFile["rel_path"] : $material["scheme_file_path"];
 
-            $newDocCode = sprintf(
-                "SPM-%04d-%s-%s-%02d",
-                $year,
-                $stateMap[$stateId]["state_code"],
-                $subjectMap[$subjectId]["subject_code"],
-                $paperNumber
-            );
 
             // 11) Update database
+            $conn->begin_transaction();
+            $hasScheme = !empty($finalSchemePath) ? 1 : 0;
             $updateStmt = $conn->prepare("
-UPDATE materials
-SET
-  document_code = ?,
-  paper_title = ?,
-  subject_id = ?,
-  state_id = ?,
-  paper_type = ?,
-  paper_number = ?,
-  year = ?,
-  file_name = ?,
-  file_path = ?,
-  file_size_kb = ?,
-  scheme_file_name = ?,
-  scheme_file_path = ?
-WHERE paper_id = ?
+    UPDATE material
+    SET
+        material_title = ?,
+        subject_id = ?,
+        state_id = ?,
+        paper_type = ?,
+        year = ?,
+        file_name = ?,
+        file_path = ?,
+        file_size_kb = ?,
+        scheme_file_name = ?,
+        scheme_file_path = ?,
+        has_scheme = ?
+    WHERE material_id = ?
 ");
 
             $updateStmt->bind_param(
-                "ssiisiississi",
-                $newDocCode,
+                "siisissdssii",
                 $title,
                 $subjectId,
                 $stateId,
                 $paperType,
-                $paperNumber,
                 $year,
                 $finalFileName,
                 $finalFilePath,
                 $finalFileSizeKb,
                 $finalSchemeName,
                 $finalSchemePath,
+                $hasScheme,
                 $paperId
             );
 
             $updateStmt->execute();
             $updateStmt->close();
 
-            // Log edit activity in audit_logs if admin user exists
-            $logDesc = "Edited material #{$paperId}: {$title} ({$newDocCode})";
+            $logDesc = "Edited material #{$paperId}: {$title}";
+
             $logStmt = $conn->prepare("
-INSERT INTO audit_logs (user_id, paper_id, activity_type, activity_description)
-SELECT user_id, ?, 'Edit', ?
-FROM users
-WHERE user_id = ?
-LIMIT 1
+    INSERT INTO audit_logs (
+        admin_id,
+        material_id,
+        activity_type,
+        activity_description
+    )
+    VALUES (?, ?, ?, ?)
 ");
-            $logStmt->bind_param("isi", $paperId, $logDesc, $adminId);
+
+            $activityType = "Edit";
+
+            $logStmt->bind_param(
+                "iiss",
+                $adminId,
+                $paperId,
+                $activityType,
+                $logDesc
+            );
+
             $logStmt->execute();
             $logStmt->close();
+
+            $conn->commit();
 
             // Remove old files only after DB update succeeds
             if ($newQuestionFile !== null && !empty($material["file_path"])) {
@@ -299,6 +299,8 @@ LIMIT 1
             header("Location: admin-edit-material.php?id=" . $paperId);
             exit();
         } catch (mysqli_sql_exception $e) {
+
+            $conn->rollback();
             if ($uploadedQuestionPath !== "" && file_exists($uploadedQuestionPath)) {
                 @unlink($uploadedQuestionPath);
             }
@@ -306,9 +308,7 @@ LIMIT 1
                 @unlink($uploadedSchemePath);
             }
             error_log($e->getMessage());
-            $error = ($e->getCode() === 1062)
-                ? "A paper with that document code already exists."
-                : "Database error. The material could not be updated.";
+            $error = "Database error. The material could not be updated.";
         } catch (RuntimeException $e) {
             if ($uploadedQuestionPath !== "" && file_exists($uploadedQuestionPath)) {
                 @unlink($uploadedQuestionPath);
@@ -356,32 +356,46 @@ LIMIT 1
         <section class="admin-title" style="padding-top:0">
             <div>
                 <h1 style="font-size:36px">Edit Exam Paper &amp; Marking Scheme</h1>
-                <p class="muted">Update metadata or replace PDF files for Paper ID #<?= (int)$paperId ?> (<?= e($material["document_code"]) ?>).</p>
+                <p class="muted">
+                    Update metadata or replace PDF files for Material ID #<?= (int)$paperId ?>.
+                </p>
             </div>
-            <span class="badge"><?= e($material["document_code"]) ?></span>
         </section>
 
         <!-- 4) Display existing material information -->
         <section class="card" style="margin-bottom:24px">
             <strong>EXISTING MATERIAL INFORMATION</strong>
+
             <div class="grid-3" style="margin-top:12px">
                 <div>
                     <small class="muted">Paper Title</small>
-                    <div><strong><?= e($material["paper_title"]) ?></strong></div>
+                    <div>
+                        <strong><?= e($material["material_title"]) ?></strong>
+                    </div>
                 </div>
+
                 <div>
                     <small class="muted">Subject &amp; State / Institution</small>
-                    <div><?= e($material["subject_name"]) ?> &bull; <?= e($material["state_name"]) ?></div>
+                    <div>
+                        <?= e($material["subject_name"]) ?>
+                        &bull;
+                        <?= e($material["state_name"]) ?>
+                    </div>
                 </div>
+
                 <div>
-                    <small class="muted">Year, Type &amp; Paper No.</small>
-                    <div><?= e($material["year"]) ?> &bull; <?= e($material["paper_type"]) ?> (Kertas <?= (int)$material["paper_number"] ?>)</div>
+                    <small class="muted">Year &amp; Paper Type</small>
+                    <div>
+                        <?= e($material["year"]) ?>
+                        &bull;
+                        <?= e($material["paper_type"]) ?>
+                    </div>
                 </div>
             </div>
         </section>
 
         <form class="upload-layout" action="admin-edit-material.php?id=<?= (int)$paperId ?>" method="POST" enctype="multipart/form-data">
-            <input type="hidden" name="paper_id" value="<?= (int)$paperId ?>">
+            <input type="hidden" name="material_id" value="<?= (int)$paperId ?>">
 
             <div>
 
@@ -404,7 +418,7 @@ LIMIT 1
                         <span class="step-no">1</span>
                         <div>
                             <h2 style="margin:0">Paper Classification &amp; Metadata</h2>
-                            <small class="muted">Edit paper title, subject, state/institution, year, paper type, or kertas number.</small>
+                            <small class="muted">Edit paper title, subject, state/institution, year, and paper type.</small>
                         </div>
                     </div>
 
@@ -454,19 +468,10 @@ LIMIT 1
                         <div>
                             <label>Paper Type *</label>
                             <div class="seg">
-                                <span class="<?= ($paperType === "Trial Paper") ? "active" : "" ?>" data-value="Trial Paper">Trial Paper</span>
-                                <span class="<?= ($paperType === "Past Year Paper") ? "active" : "" ?>" data-value="Past Year Paper">Past Year Paper</span>
+                                <span class="<?= ($paperType === "Kertas 1") ? "active" : "" ?>" data-value="Kertas 1">Kertas 1</span>
+                                <span class="<?= ($paperType === "Kertas 2") ? "active" : "" ?>" data-value="Kertas 2">Kertas 2</span>
                             </div>
                             <input type="hidden" name="paper_type" id="paper_type" value="<?= e($paperType) ?>">
-                        </div>
-
-                        <div>
-                            <label for="paper_number">Paper Number (Kertas) *</label>
-                            <select id="paper_number" name="paper_number" required>
-                                <?php for ($p = 1; $p <= 3; $p++): ?>
-                                    <option value="<?= $p ?>" <?= ($paperNumber === $p) ? "selected" : "" ?>>Kertas <?= $p ?></option>
-                                <?php endfor; ?>
-                            </select>
                         </div>
                     </div>
                 </section>

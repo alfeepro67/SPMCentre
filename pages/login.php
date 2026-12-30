@@ -1,6 +1,15 @@
 <?php
 session_start();
 
+$signupMessage = "";
+
+
+
+if(isset($_SESSION['signup_message'])){
+  $signupMessage = $_SESSION['signup_message'];
+  unset($_SESSION['signup_message']);
+}
+
 require_once __DIR__ . '/../config/db.php';
 
 // Message variable
@@ -49,6 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
           $_SESSION["username"] = $user["username"];
           $_SESSION["full_name"] = $user["full_name"];
           $_SESSION["email"] = $user["email"];
+          $_SESSION['login_message'] = "You have logged in successfully.";
 
           //8. Redirect to homepage
           header("Location: ../index.php");
@@ -82,7 +92,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   <link rel="stylesheet" href="../css/style.css">
 </head>
 
+
 <body>
+
+<?php if (!empty($signupMessage)): ?>
+  <div id="signupPopup" class="logout-popup">
+    <span class="popup-icon">✔</span>
+    <span><?php echo htmlspecialchars($signupMessage); ?></span>
+    </div>
+    <?php endif; ?>
+
+  
 
   <!-- Header -->
   <header class="site-header">
@@ -146,6 +166,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       </div>
     </div>
   </footer>
+
+<script>
+const signupPopup = document.getElementById("signupPopup");
+if(signupPopup){
+  setTimeout(() =>{
+    signupPopup.classList.add("hide")
+
+    setTimeout(()=>{
+      signupPopup.remove();
+    }, 400);
+  }, 3000);
+}
+
+</script>
 
 </body>
 

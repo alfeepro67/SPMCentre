@@ -1,6 +1,19 @@
 <?php
 session_start();
 
+$logoutMessage = "";
+$loginMessage = "";
+
+if (isset($_SESSION['logout_message'])) {
+  $logoutMessage = $_SESSION['logout_message'];
+  unset($_SESSION['logout_message']);
+}
+
+if (isset($_SESSION['login_message'])) {
+  $loginMessage = $_SESSION['login_message'];
+  unset($_SESSION['login_message']);
+}
+
 require_once __DIR__ . '/config/db.php';
 
 // Check whether an user is logged in
@@ -22,10 +35,10 @@ $perPage  = 9;
 $offset   = ($page - 1) * $perPage;
 
 // Lookup options for filter chips
-$subjectsRes = $conn->query("SELECT subject_id, subject_name, subject_code FROM subjects ORDER BY subject_name ASC");
+$subjectsRes = $conn->query("SELECT subject_id, subject_name, subject_code FROM subject ORDER BY subject_name ASC");
 $subjectsList = $subjectsRes ? $subjectsRes->fetch_all(MYSQLI_ASSOC) : [];
 
-$statesRes = $conn->query("SELECT state_id, state_name, state_code FROM states ORDER BY state_name ASC");
+$statesRes = $conn->query("SELECT state_id, state_name, state_code FROM state ORDER BY state_name ASC");
 $statesList = $statesRes ? $statesRes->fetch_all(MYSQLI_ASSOC) : [];
 
 $yearsList = ['2025', '2024', '2023', '2022', '2021'];
@@ -145,6 +158,20 @@ function buildIndexUrl(array $overrides = []): string
 
 <body>
 
+  <?php if (!empty($loginMessage)): ?>
+    <div id="loginPopup" class="logout-popup">
+      <span class="popup-icon">✔</span>
+      <span><?php echo htmlspecialchars($loginMessage); ?></span>
+    </div>
+  <?php endif; ?>
+
+  <?php if (!empty($logoutMessage)): ?>
+    <div id="logoutPopup" class="logout-popup">
+      <span class="popup-icon">✔</span>
+      <span><?php echo htmlspecialchars($logoutMessage); ?></span>
+    </div>
+  <?php endif; ?>
+
   <!-- Header -->
   <header class="site-header">
     <div class="container">
@@ -156,7 +183,7 @@ function buildIndexUrl(array $overrides = []): string
         <?php if ($isLoggedIn): ?>
 
           <span>
-            Welcome, <?= htmlspecialchars($userName) ?>
+            Welcome, <strong><?= strtoupper(htmlspecialchars($userName)) ?></strong>
           </span>
 
           <a class="btn btn-primary" href="pages/logout.php">
@@ -179,9 +206,7 @@ function buildIndexUrl(array $overrides = []): string
 
     <!-- Hero + search -->
     <section class="hero">
-      <span class="badge">VERIFIED SPM PAST YEAR &amp; TRIAL ARCHIVE 2021–2025</span>
       <h1>The Centralised Hub for Malaysian SPM Revision</h1>
-      <p>Access high-definition trial questions, exact marking schemes, and SPM state papers curated systematically for national exam candidates.</p>
       <form class="search-bar" action="index.php" method="get">
         <?php if ($subject !== ''): ?><input type="hidden" name="subject" value="<?= htmlspecialchars($subject) ?>"><?php endif; ?>
         <?php if ($state !== ''): ?><input type="hidden" name="state" value="<?= htmlspecialchars($state) ?>"><?php endif; ?>
@@ -366,11 +391,39 @@ function buildIndexUrl(array $overrides = []): string
           <li><a href="index.php">Browse Papers</a></li>
           <li><a href="pages/spm-timetable.php">SPM Timetable</a></li>
           <li><a href="pages/about.php">About Us</a></li>
+          <li><a href="pages/admin-login.php">Admin Login</a></li>
         </ul>
       </div>
     </div>
   </footer>
 
+
+  <script>
+    const logoutPopup = document.getElementById("logoutPopup");
+
+    if (logoutPopup) {
+      setTimeout(() => {
+        logoutPopup.classList.add("hide");
+
+        setTimeout(() => {
+          logoutPopup.remove();
+        }, 400);
+      }, 3000);
+    }
+  </script>
+
+  <script>
+    const loginPopup = document.getElementById("loginPopup");
+    if (loginPopup) {
+      setTimeout(() => {
+        loginPopup.classList.add("hide");
+
+        setTimeout(() => {
+          loginPopup.remove();
+        }, 400);
+      }, 3000);
+    }
+  </script>
 </body>
 
 </html>
